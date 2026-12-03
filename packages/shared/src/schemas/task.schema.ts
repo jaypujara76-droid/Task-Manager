@@ -9,8 +9,8 @@ export const taskSchema = z.object({
 });
 
 export const createTaskInputSchema = z.object({
-  title: z.string().trim().min(1),
-  description: z.string(),
+  title: z.string().trim().min(1, "Please enter a task title."),
+  description: z.string().trim().min(1, "Please enter a task description."),
 });
 
 export const replaceTaskInputSchema = z.object({
@@ -19,9 +19,6 @@ export const replaceTaskInputSchema = z.object({
   completed: z.boolean(),
 });
 
-export const updateTaskInputSchema = replaceTaskInputSchema.partial();
-
 export type Task = z.infer<typeof taskSchema>;
 export type CreateTaskInput = z.infer<typeof createTaskInputSchema>;
 export type ReplaceTaskInput = z.infer<typeof replaceTaskInputSchema>;
-export type UpdateTaskInput = z.infer<typeof updateTaskInputSchema>;

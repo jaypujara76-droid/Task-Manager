@@ -1,11 +1,6 @@
-import type {
-  Task,
-  CreateTaskInput,
-  ReplaceTaskInput,
-  UpdateTaskInput,
-} from "@task-manager/shared";
+import type { Task, CreateTaskInput, ReplaceTaskInput } from "@task-manager/shared";
 
-export type { Task, CreateTaskInput, ReplaceTaskInput, UpdateTaskInput };
+export type { Task, CreateTaskInput, ReplaceTaskInput };
 
 export interface TaskParams {
   id: string;

@@ -26,17 +26,17 @@ function isJwtPayload(value: unknown): value is JwtPayload {
   );
 }
 
+function clearAuthCookie(res: Response) {
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+  });
+}
 export async function authenticate(req: Request, res: Response, next: NextFunction) {
   try {
-    const authHeader = req.headers.authorization;
-
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return res.status(401).json({
-        message: "Authentication required",
-      });
-    }
-
-    const token = authHeader.slice("Bearer ".length).trim();
+    const token = req.cookies?.token;
 
     if (!token) {
       return res.status(401).json({
@@ -47,6 +47,8 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
     const decoded: unknown = jwt.verify(token, env.JWT_SECRET);
 
     if (!isJwtPayload(decoded)) {
+      clearAuthCookie(res);
+
       return res.status(401).json({
         message: "Invalid token payload",
       });
@@ -59,6 +61,8 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
     });
 
     if (!user) {
+      clearAuthCookie(res);
+
       return res.status(401).json({
         message: "User no longer exists",
       });
@@ -72,6 +76,8 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
 
     return next();
   } catch {
+    clearAuthCookie(res);
+
     return res.status(401).json({
       message: "Invalid or expired token",
     });

@@ -1,6 +1,7 @@
 import { Router, Request, Response } from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import { authenticate } from "../middlewares/authenticate.middleware.js";
 
 import prisma from "../lib/prisma.js";
 
@@ -125,9 +126,67 @@ router.post("/login", async (req: Request, res: Response) => {
     },
   );
 
+  res.cookie("token", token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 60 * 60 * 1000,
+    path: "/",
+  });
+
   return res.status(200).json({
     message: "Login successful",
-    token,
+    user: {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      role: user.role,
+    },
+  });
+});
+
+router.post("/logout", (_req: Request, res: Response) => {
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+  });
+
+  return res.status(200).json({
+    message: "Logout successful",
+  });
+});
+
+router.get("/me", authenticate, async (req: Request, res: Response) => {
+  const authenticatedUser = req.user;
+
+  if (!authenticatedUser) {
+    return res.status(401).json({
+      message: "Authentication required",
+    });
+  }
+
+  const user = await prisma.user.findUnique({
+    where: {
+      id: authenticatedUser.userId,
+    },
+    select: {
+      id: true,
+      username: true,
+      email: true,
+      role: true,
+    },
+  });
+
+  if (!user) {
+    return res.status(401).json({
+      message: "User not found",
+    });
+  }
+
+  return res.status(200).json({
+    user,
   });
 });
 

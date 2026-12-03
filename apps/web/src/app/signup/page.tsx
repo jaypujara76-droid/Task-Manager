@@ -28,6 +28,7 @@ export default function SignupPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
     setError("");
     setSuccess("");
 
@@ -51,14 +52,14 @@ export default function SignupPage() {
 
       setSuccess(result.message);
 
-      // Signup creates an account but does not return a JWT.
-      // Send the user to login after successful registration.
+      // Keep the success message visible briefly,
+      // then replace the signup page with the login page.
       setTimeout(() => {
-        router.push("/login");
+        router.replace("/login");
       }, 1000);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to create account. Please try again.");
-    } finally {
+
       setLoading(false);
     }
   }

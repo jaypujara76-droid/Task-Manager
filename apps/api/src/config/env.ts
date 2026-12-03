@@ -9,6 +9,18 @@ const envSchema = z
       z.number().int().min(1).max(65535),
     ),
 
+    // Allowed frontend origins for CORS
+    CORS_ORIGINS: z
+      .string()
+      .default("http://localhost:3000,http://localhost:3001")
+      .transform((value) =>
+        value
+          .split(",")
+          .map((origin) => origin.trim())
+          .filter(Boolean),
+      )
+      .pipe(z.array(z.string().url())),
+
     DATABASE_URL: z
       .string()
       .min(1, "DATABASE_URL is required")

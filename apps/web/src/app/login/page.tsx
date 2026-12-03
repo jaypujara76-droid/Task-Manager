@@ -3,12 +3,7 @@
 import { useState, FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { apiRequest } from "@/lib/api";
-
-type LoginResponse = {
-  message: string;
-  token: string;
-};
+import { login } from "@/lib/auth-api";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -24,19 +19,31 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const result = await apiRequest<LoginResponse>("/login", {
-        method: "POST",
-        body: JSON.stringify({ username, password }),
-      });
+      await login({ username, password });
 
-      if (!result || typeof result.token !== "string" || !result.token.trim()) {
-        throw new Error("Login response did not include an authentication token.");
-      }
-
-      sessionStorage.setItem("token", result.token);
       setUsername("");
       setPassword("");
-      router.push("/dashboard");
+
+      // Get the original destination from the URL
+      const searchParams = new URLSearchParams(window.location.search);
+      const next = searchParams.get("next");
+
+      // Allow only safe internal paths
+      let destination = "/dashboard";
+
+      if (next) {
+        try {
+          const url = new URL(next, window.location.origin);
+
+          if (url.origin === window.location.origin) {
+            destination = url.pathname + url.search + url.hash;
+          }
+        } catch {
+          destination = "/dashboard";
+        }
+      }
+
+      router.replace(destination);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to log in");
     } finally {
