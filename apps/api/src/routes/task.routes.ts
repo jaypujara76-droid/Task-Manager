@@ -3,7 +3,6 @@ import { Router } from "express";
 import {
   createTaskInputSchema,
   replaceTaskInputSchema,
-  updateTaskInputSchema,
   taskQuerySchema,
 } from "@task-manager/shared";
 
@@ -49,7 +48,7 @@ router.get(
 
       ...(cursor !== undefined && {
         id: {
-          gt: cursor,
+          lt: Number(cursor),
         },
       }),
     };
@@ -61,7 +60,7 @@ router.get(
         where,
         take: limit + 1,
         orderBy: {
-          id: "asc",
+          id: "desc",
         },
       }),
 
@@ -213,65 +212,6 @@ router.put(
               userId: currentUser.userId,
             },
     });
-    if (!updatedTask) {
-      throw new NotFoundError("Task not found");
-    }
-
-    const response = {
-      id: updatedTask.id,
-      title: updatedTask.title,
-      description: updatedTask.description ?? "",
-      completed: updatedTask.completed,
-      ownerId: updatedTask.userId,
-    };
-
-    res.status(200).json(response);
-  }),
-);
-
-router.patch(
-  "/:id",
-  validateBody(updateTaskInputSchema),
-  asyncHandler(async (req, res) => {
-    const id = Number(req.params.id);
-    const currentUser = req.user!;
-
-    const result = await prisma.task.updateMany({
-      where:
-        currentUser.role === "admin"
-          ? {
-              id,
-            }
-          : {
-              id,
-              userId: currentUser.userId,
-            },
-
-      data: {
-        ...(req.body.title !== undefined && {
-          title: req.body.title,
-        }),
-
-        ...(req.body.description !== undefined && {
-          description: req.body.description,
-        }),
-
-        ...(req.body.completed !== undefined && {
-          completed: req.body.completed,
-        }),
-      },
-    });
-
-    if (result.count === 0) {
-      throw new NotFoundError("Task not found");
-    }
-
-    const updatedTask = await prisma.task.findFirst({
-      where: {
-        id,
-      },
-    });
-
     if (!updatedTask) {
       throw new NotFoundError("Task not found");
     }

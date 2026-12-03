@@ -3,6 +3,11 @@ generator client {
   output   = "../src/generated/prisma"
 }
 
+generator webClient {
+  provider = "prisma-client"
+  output   = "../../web/src/generated/prisma"
+}
+
 datasource db {
   provider = "postgresql"
 }
