@@ -9,11 +9,19 @@ export default defineConfig({
     },
   },
   test: {
+    include: ["src/**/*.test.{ts,tsx}"],
     environment: "jsdom",
     clearMocks: true,
     setupFiles: ["./src/test/setup.ts"],
     env: {
       NEXT_PUBLIC_API_URL: "http://localhost:3001",
+    },
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "html", "lcov"],
+      reportsDirectory: "./coverage",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/**/*.d.ts", "src/test/**"],
     },
   },
 });
