@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -11,9 +11,7 @@ import SubmitButton from "./submit-button";
 
 export default function TaskForm() {
   const queryClient = useQueryClient();
-
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
 
   const [state, formAction, isPending] = useActionState(createTaskDirectAction, initialActionState);
 
@@ -21,8 +19,7 @@ export default function TaskForm() {
     if (state.ok) {
       toast.success("Task created successfully!");
 
-      setTitle("");
-      setDescription("");
+      formRef.current?.reset();
 
       void queryClient.invalidateQueries({
         queryKey: ["tasks"],
@@ -38,15 +35,13 @@ export default function TaskForm() {
   }, [state, queryClient]);
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form ref={formRef} action={formAction} className="space-y-4">
       <div>
         <label htmlFor="task-title">Task title</label>
 
         <input
           id="task-title"
           name="title"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
           placeholder="Enter task title"
           maxLength={200}
           className="w-full rounded-lg border px-4 py-3"
@@ -61,8 +56,6 @@ export default function TaskForm() {
         <textarea
           id="task-description"
           name="description"
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
           placeholder="Enter description"
           rows={3}
           className="w-full rounded-lg border px-4 py-3"
