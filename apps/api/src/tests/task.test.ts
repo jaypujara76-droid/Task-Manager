@@ -23,13 +23,11 @@ vi.mock("../lib/prisma.js", () => ({
 process.env.NODE_ENV ??= "test";
 process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/task_manager_test";
 process.env.JWT_SECRET ??= "test-secret";
+const testJwtSecret = process.env.JWT_SECRET ?? "test-secret";
 
 const app = (await import("../app.js")).default;
-const userToken = jwt.sign({ userId: 1, username: "jay", role: "user" }, process.env.JWT_SECRET);
-const adminToken = jwt.sign(
-  { userId: 2, username: "admin", role: "admin" },
-  process.env.JWT_SECRET,
-);
+const userToken = jwt.sign({ userId: 1, username: "jay", role: "user" }, testJwtSecret);
+const adminToken = jwt.sign({ userId: 2, username: "admin", role: "admin" }, testJwtSecret);
 
 const users = [
   { id: 1, username: "jay", role: "user" },
@@ -53,18 +51,57 @@ describe("Task API Authentication", () => {
   });
 
   it("rejects an invalid token", async () => {
-    const response = await request(app)
-      .get("/api/v1/tasks")
-      .set("Authorization", "Bearer invalid-token");
+    const response = await request(app).get("/api/v1/tasks").set("Cookie", "token=invalid-token");
 
     expect(response.status).toBe(401);
   });
 
-  it("allows an authenticated user", async () => {
+  it("rejects a token with a non-object payload", async () => {
+    const invalidPayloadToken = jwt.sign("invalid-payload", testJwtSecret);
+
     const response = await request(app)
       .get("/api/v1/tasks")
-      .set("Authorization", `Bearer ${userToken}`);
+      .set("Cookie", `token=${invalidPayloadToken}`);
 
+    expect(response.status).toBe(401);
+    expect(response.body.message).toBe("Invalid token payload");
+  });
+  it("rejects a token with an incomplete payload", async () => {
+    const incompleteToken = jwt.sign({ userId: 1 }, testJwtSecret);
+
+    const response = await request(app)
+      .get("/api/v1/tasks")
+      .set("Cookie", `token=${incompleteToken}`);
+
+    expect(response.status).toBe(401);
+    expect(response.body.message).toBe("Invalid token payload");
+  });
+
+  it("rejects a token when the user no longer exists", async () => {
+    const deletedUserToken = jwt.sign(
+      { userId: 999, username: "deleted-user", role: "user" },
+      testJwtSecret,
+    );
+
+    const response = await request(app)
+      .get("/api/v1/tasks")
+      .set("Cookie", `token=${deletedUserToken}`);
+
+    expect(response.status).toBe(401);
+    expect(response.body.message).toBe("User no longer exists");
+  });
+
+  it("handles database errors during authentication", async () => {
+    prismaMocks.findUserUnique.mockRejectedValueOnce(new Error("Database connection failed"));
+
+    const response = await request(app).get("/api/v1/tasks").set("Cookie", `token=${userToken}`);
+
+    expect(response.status).toBe(401);
+    expect(response.body.message).toBe("Invalid or expired token");
+  });
+
+  it("allows an authenticated admin", async () => {
+    const response = await request(app).get("/api/v1/tasks").set("Cookie", `token=${adminToken}`);
     expect(response.status).toBe(200);
 
     expect(response.body).toEqual({
@@ -76,12 +113,11 @@ describe("Task API Authentication", () => {
     });
   });
 
-  it("allows an authenticated admin", async () => {
-    const response = await request(app)
-      .get("/api/v1/tasks")
-      .set("Authorization", `Bearer ${adminToken}`);
+  it("allows an authenticated user", async () => {
+    const response = await request(app).get("/api/v1/tasks").set("Cookie", `token=${userToken}`);
 
     expect(response.status).toBe(200);
+
     expect(response.body).toEqual({
       data: [],
       nextCursor: null,
@@ -122,7 +158,7 @@ describe("Task API Cursor Pagination", () => {
 
     const response = await request(app)
       .get("/api/v1/tasks?limit=2")
-      .set("Authorization", `Bearer ${userToken}`);
+      .set("Cookie", `token=${userToken}`);
 
     expect(response.status).toBe(200);
 
@@ -143,19 +179,19 @@ describe("Task API Cursor Pagination", () => {
 
     const response = await request(app)
       .get("/api/v1/tasks?limit=2")
-      .set("Authorization", `Bearer ${userToken}`);
+      .set("Cookie", `token=${userToken}`);
 
     expect(response.status).toBe(200);
     expect(response.body.data).toHaveLength(1);
     expect(response.body.nextCursor).toBeNull();
   });
 
-  it("fetches tasks after the supplied cursor", async () => {
-    prismaMocks.findTasks.mockResolvedValue([sampleTasks[2]]);
+  it("fetches tasks before the supplied cursor", async () => {
+    prismaMocks.findTasks.mockResolvedValue([sampleTasks[0]]);
 
     const response = await request(app)
       .get("/api/v1/tasks?cursor=2&limit=2")
-      .set("Authorization", `Bearer ${userToken}`);
+      .set("Cookie", `token=${userToken}`);
 
     expect(response.status).toBe(200);
 
@@ -163,12 +199,13 @@ describe("Task API Cursor Pagination", () => {
       expect.objectContaining({
         where: expect.objectContaining({
           id: {
-            gt: 2,
+            lt: 2,
           },
+          userId: 1,
         }),
         take: 3,
         orderBy: {
-          id: "asc",
+          id: "desc",
         },
       }),
     );
@@ -179,7 +216,7 @@ describe("Task API Cursor Pagination", () => {
 
     const response = await request(app)
       .get("/api/v1/tasks?status=completed")
-      .set("Authorization", `Bearer ${userToken}`);
+      .set("Cookie", `token=${userToken}`);
 
     expect(response.status).toBe(200);
 
@@ -198,7 +235,7 @@ describe("Task API Cursor Pagination", () => {
 
     const response = await request(app)
       .get("/api/v1/tasks?status=pending")
-      .set("Authorization", `Bearer ${userToken}`);
+      .set("Cookie", `token=${userToken}`);
 
     expect(response.status).toBe(200);
 
@@ -215,7 +252,7 @@ describe("Task API Cursor Pagination", () => {
   it("rejects an invalid status", async () => {
     const response = await request(app)
       .get("/api/v1/tasks?status=unknown")
-      .set("Authorization", `Bearer ${userToken}`);
+      .set("Cookie", `token=${userToken}`);
 
     expect(response.status).toBe(400);
     expect(response.body.success).toBe(false);
@@ -225,7 +262,7 @@ describe("Task API Cursor Pagination", () => {
   it("rejects a limit greater than 100", async () => {
     const response = await request(app)
       .get("/api/v1/tasks?limit=500")
-      .set("Authorization", `Bearer ${userToken}`);
+      .set("Cookie", `token=${userToken}`);
 
     expect(response.status).toBe(400);
     expect(response.body.success).toBe(false);
@@ -234,7 +271,7 @@ describe("Task API Cursor Pagination", () => {
   it("rejects a negative cursor", async () => {
     const response = await request(app)
       .get("/api/v1/tasks?cursor=-5")
-      .set("Authorization", `Bearer ${userToken}`);
+      .set("Cookie", `token=${userToken}`);
 
     expect(response.status).toBe(400);
     expect(response.body.success).toBe(false);
@@ -243,10 +280,7 @@ describe("Task API Cursor Pagination", () => {
   it("allows admins to fetch tasks without a user ownership filter", async () => {
     prismaMocks.findTasks.mockResolvedValue([]);
 
-    const response = await request(app)
-      .get("/api/v1/tasks")
-      .set("Authorization", `Bearer ${adminToken}`);
-
+    const response = await request(app).get("/api/v1/tasks").set("Cookie", `token=${adminToken}`);
     expect(response.status).toBe(200);
 
     expect(prismaMocks.findTasks).toHaveBeenCalledWith(
@@ -254,5 +288,17 @@ describe("Task API Cursor Pagination", () => {
         where: {},
       }),
     );
+  });
+});
+describe("Health API", () => {
+  it("returns the server health status", async () => {
+    const response = await request(app).get("/health");
+
+    expect(response.status).toBe(200);
+
+    expect(response.body).toEqual({
+      status: "ok",
+      message: "Server is working",
+    });
   });
 });
