@@ -14,7 +14,7 @@
   },
   "scripts": {
     "dev": "pnpm --filter @task-manager/api dev",
-    "build": "pnpm --filter @task-manager/api build",
+    "build": "pnpm --filter @task-manager/shared build && pnpm --filter @task-manager/api build && pnpm --filter web build",
     "test": "pnpm --filter @task-manager/api test",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

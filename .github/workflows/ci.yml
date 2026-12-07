@@ -26,6 +26,7 @@ jobs:
 
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/task_manager
+      E2E_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/task_manager_e2e
 
     steps:
       - name: Checkout repository
@@ -46,11 +47,24 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Build shared package
+        run: pnpm --filter @task-manager/shared build
+
       - name: Generate Prisma Client
         run: pnpm --filter @task-manager/api db:generate
 
       - name: Apply database migrations
         run: pnpm --filter @task-manager/api exec prisma migrate deploy --config prisma.config.ts
+
+      - name: Create E2E database
+        run: |
+          psql postgresql://postgres:postgres@localhost:5432/task_manager \
+            -c "CREATE DATABASE task_manager_e2e"
+
+      - name: Apply E2E database migrations
+        run: pnpm --filter @task-manager/api exec prisma migrate deploy --config prisma.config.ts
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/task_manager_e2e
 
       - name: Run ESLint
         run: pnpm lint
@@ -59,10 +73,21 @@ jobs:
         run: pnpm typecheck
 
       - name: Run API tests
-        run: pnpm test
+        run: pnpm --filter @task-manager/api test
+
+      - name: Run frontend unit tests
+        run: pnpm --filter web test
+
+      - name: Install Playwright browsers
+        run: pnpm --filter web exec playwright install --with-deps chromium
+
+      - name: Run Playwright E2E tests
+        run: pnpm --filter web test:e2e
+        env:
+          CI: true
 
       - name: Build API
-        run: pnpm build
+        run: pnpm --filter @task-manager/api build
 
       - name: Lint frontend
         run: pnpm --filter web lint

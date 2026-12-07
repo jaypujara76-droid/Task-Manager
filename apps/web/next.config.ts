@@ -1,9 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+
+  // Compile the shared workspace package with Next.js.
+  transpilePackages: ["@task-manager/shared"],
+
   turbopack: {
     rules: {
       "*.css": {
