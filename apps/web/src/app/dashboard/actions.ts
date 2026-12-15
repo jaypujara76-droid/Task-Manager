@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { createTaskInputSchema, replaceTaskInputSchema } from "@task-manager/shared";
 
-import { env } from "@/lib/env";
+import { serverApiUrl } from "@/lib/server-api-url";
 import { ActionError, safeAction } from "../../lib/safe-actions";
 
 import type { ActionState } from "./task-action-state";
@@ -43,7 +43,7 @@ const createTask = safeAction(
     let response: Response;
 
     try {
-      response = await fetch(`${env.NEXT_PUBLIC_API_URL}/api/v1/tasks`, {
+      response = await fetch(`${serverApiUrl}/api/v1/tasks`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -86,7 +86,7 @@ const updateTask = safeAction(
     let response: Response;
 
     try {
-      response = await fetch(`${env.NEXT_PUBLIC_API_URL}/api/v1/tasks/${taskId}`, {
+      response = await fetch(`${serverApiUrl}/api/v1/tasks/${taskId}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

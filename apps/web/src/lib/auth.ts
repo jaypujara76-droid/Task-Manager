@@ -1,9 +1,9 @@
 import "server-only";
 
 import { cookies } from "next/headers";
-import { env } from "./env";
+import { serverApiUrl } from "./server-api-url";
 
-const API_URL = `${env.NEXT_PUBLIC_API_URL}/api/v1`;
+const API_URL = `${serverApiUrl}/api/v1`;
 
 export async function getSession() {
   const cookieStore = await cookies();

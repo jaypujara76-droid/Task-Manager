@@ -12,102 +12,119 @@ const prisma = new PrismaClient({
   adapter,
 });
 
+// Create a task only if it doesn't already exist.
+async function ensureTask(userId: number, title: string, description: string, completed: boolean) {
+  const existingTask = await prisma.task.findFirst({
+    where: {
+      userId,
+      title,
+    },
+  });
+
+  if (existingTask) {
+    console.log(`Task already exists: ${title}`);
+    return;
+  }
+
+  await prisma.task.create({
+    data: {
+      userId,
+      title,
+      description,
+      completed,
+    },
+  });
+
+  console.log(`Created task: ${title}`);
+}
+
 async function main() {
   console.log("Starting seed...");
 
-  // Hash passwords
-  const jayPasswordHash = await bcrypt.hash("123456", 10);
-  const adminPasswordHash = await bcrypt.hash("admin123", 10);
-  const rahulPasswordHash = await bcrypt.hash("rahul123", 10);
-
-  // Remove existing seed data first
-  await prisma.task.deleteMany();
-
-  await prisma.user.deleteMany();
-
-  // Create Jay
-  const jay = await prisma.user.create({
-    data: {
+  const users = [
+    {
       username: "jay",
       email: "jay@example.com",
-      passwordHash: jayPasswordHash,
+      password: "123456",
       role: "user",
-
-      tasks: {
-        create: [
-          {
-            title: "Learn Node.js",
-            description: "Practice Express APIs",
-            completed: false,
-          },
-          {
-            title: "Learn PostgreSQL",
-            description: "Practice SQL queries",
-            completed: false,
-          },
-          {
-            title: "Learn Prisma",
-            description: "Practice Prisma ORM",
-            completed: true,
-          },
-        ],
-      },
+      tasks: [
+        {
+          title: "Learn Node.js",
+          description: "Practice Express APIs",
+          completed: false,
+        },
+        {
+          title: "Learn PostgreSQL",
+          description: "Practice SQL queries",
+          completed: false,
+        },
+        {
+          title: "Learn Prisma",
+          description: "Practice Prisma ORM",
+          completed: true,
+        },
+      ],
     },
-  });
-
-  // Create Admin
-  const admin = await prisma.user.create({
-    data: {
+    {
       username: "admin",
       email: "admin@example.com",
-      passwordHash: adminPasswordHash,
+      password: "admin123",
       role: "admin",
-
-      tasks: {
-        create: [
-          {
-            title: "Manage Users",
-            description: "Practice user management",
-            completed: false,
-          },
-          {
-            title: "Review Tasks",
-            description: "Review task progress",
-            completed: true,
-          },
-        ],
-      },
+      tasks: [
+        {
+          title: "Manage Users",
+          description: "Practice user management",
+          completed: false,
+        },
+        {
+          title: "Review Tasks",
+          description: "Review task progress",
+          completed: true,
+        },
+      ],
     },
-  });
-
-  // Create Rahul
-  const rahul = await prisma.user.create({
-    data: {
+    {
       username: "rahul",
       email: "rahul@example.com",
-      passwordHash: rahulPasswordHash,
+      password: "rahul123",
       role: "user",
-
-      tasks: {
-        create: [
-          {
-            title: "Learn TypeScript",
-            description: "Practice TypeScript basics",
-            completed: false,
-          },
-          {
-            title: "Learn Express",
-            description: "Build REST APIs",
-            completed: false,
-          },
-        ],
-      },
+      tasks: [
+        {
+          title: "Learn TypeScript",
+          description: "Practice TypeScript basics",
+          completed: false,
+        },
+        {
+          title: "Learn Express",
+          description: "Build REST APIs",
+          completed: false,
+        },
+      ],
     },
-  });
+  ];
 
-  console.log(`Created user: ${jay.username}`);
-  console.log(`Created user: ${admin.username}`);
-  console.log(`Created user: ${rahul.username}`);
+  for (const userData of users) {
+    const passwordHash = await bcrypt.hash(userData.password, 10);
+
+    const user = await prisma.user.upsert({
+      where: {
+        email: userData.email,
+      },
+      update: {},
+      create: {
+        username: userData.username,
+        email: userData.email,
+        passwordHash,
+        role: userData.role,
+      },
+    });
+
+    console.log(`Ensured user: ${user.username}`);
+
+    for (const task of userData.tasks) {
+      await ensureTask(user.id, task.title, task.description, task.completed);
+    }
+  }
 
   console.log("Seed completed!");
 }
@@ -115,7 +132,7 @@ async function main() {
 main()
   .catch((error) => {
     console.error("Seed failed:", error);
-    process.exit(1);
+    process.exitCode = 1;
   })
   .finally(async () => {
     await prisma.$disconnect();

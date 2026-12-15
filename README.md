@@ -1,0 +1,436 @@
+# Task Manager
+
+[![Task Manager CI](https://github.com/jaypujara76-droid/Task-Manager/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jaypujara76-droid/Task-Manager/actions/workflows/ci.yml)
+
+A full-stack Task Manager application built with a pnpm monorepo architecture, featuring authentication, role-based access control, task management, automated testing, and CI/CD.
+
+## Overview
+
+Task Manager is a full-stack application that allows users to manage their tasks through a web interface backed by a REST API.
+
+The project follows a monorepo architecture with separate packages for the frontend, backend, and shared validation schemas.
+
+## Features
+
+### Authentication and Authorization
+
+- User registration and login.
+- JWT-based authentication using HTTP-only cookies.
+- Session verification.
+- Role-based access control.
+- Protected dashboard and admin routes.
+
+### Task Management
+
+- Create, read, update, and delete tasks.
+- Mark tasks as completed or pending.
+- Search, filter, and sort tasks.
+- Cursor-based pagination.
+- Task ownership validation.
+
+### Admin
+
+- Separate admin dashboard.
+- Role-based access to administrative functionality.
+- User and task management.
+
+### Frontend
+
+- Next.js App Router.
+- TanStack Query for server-state management.
+- Form validation with React Hook Form and Zod.
+- Loading, error, and empty states.
+- Toast notifications.
+
+### Backend
+
+- REST API built with Express.
+- Prisma ORM and PostgreSQL.
+- Request validation with Zod.
+- Centralized error handling.
+- Authentication and authorization middleware.
+- API documentation.
+
+### Docker and Deployment
+
+- Docker Compose orchestration for the frontend, backend, and PostgreSQL.
+- Multi-stage production Dockerfiles.
+- Non-root container execution.
+- Persistent PostgreSQL storage using Docker volumes.
+- PostgreSQL and application healthchecks.
+- Service dependencies using Docker Compose conditions.
+- Automatic database migrations using `prisma migrate deploy`.
+- Database seeding after successful migrations.
+
+## Technology Stack
+
+| Category          | Technologies                 |
+| ----------------- | ---------------------------- |
+| Frontend          | Next.js, React, TypeScript   |
+| Backend           | Node.js, Express, TypeScript |
+| Database          | PostgreSQL                   |
+| ORM               | Prisma                       |
+| Validation        | Zod                          |
+| Authentication    | JWT, HTTP-only cookies       |
+| Data fetching     | TanStack Query               |
+| Forms             | React Hook Form              |
+| Monorepo          | pnpm Workspaces              |
+| Unit testing      | Vitest                       |
+| Component testing | React Testing Library        |
+| API mocking       | MSW                          |
+| E2E testing       | Playwright                   |
+| CI/CD             | GitHub Actions               |
+| Containerization  | Docker, Docker Compose       |
+
+## Project Structure
+
+```text
+task-manager-api/
+│
+├── apps/
+│   ├── api/
+│   │   ├── prisma/
+│   │   └── src/
+│   │       ├── config/
+│   │       ├── data/
+│   │       ├── docs/
+│   │       ├── errors/
+│   │       ├── lib/
+│   │       ├── middlewares/
+│   │       ├── routes/
+│   │       ├── tests/
+│   │       ├── types/
+│   │       └── utils/
+│   │
+│   └── web/
+│       └── src/
+│           ├── app/
+│           │   ├── admin/
+│           │   ├── dashboard/
+│           │   ├── login/
+│           │   └── signup/
+│           ├── components/
+│           ├── lib/
+│           ├── providers/
+│           └── test/
+│
+├── packages/
+│   └── shared/
+│       └── src/
+│           └── schemas/
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
+├── compose.yaml
+├── pnpm-workspace.yaml
+├── package.json
+└── README.md
+```
+
+## Prerequisites
+
+### For Docker deployment
+
+Make sure you have installed:
+
+- Git.
+- Docker Desktop with the Docker Compose plugin.
+
+### For local development
+
+- Node.js 22 or later.
+- pnpm 10.34.7.
+- Git.
+- Docker Desktop (for PostgreSQL).
+
+## Docker Compose Setup
+
+Docker Compose starts the complete application, including PostgreSQL, database migrations, the API, and the frontend.
+
+You do not need to install Node.js or pnpm on your machine to run the Docker deployment.
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/jaypujara76-droid/Task-Manager.git
+cd Task-Manager
+```
+
+### 2. Configure environment variables
+
+Create your environment file from the example:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Open the root `.env` file and configure the required credentials.
+
+At minimum, provide:
+
+```env
+POSTGRES_USER=task_manager
+POSTGRES_DB=task_manager
+POSTGRES_PASSWORD=YOUR_URL_SAFE_PASSWORD
+JWT_SECRET=YOUR_RANDOM_SECRET
+```
+
+Replace the placeholders with your own values.
+
+Important:
+
+- Use a strong, URL-safe password for `POSTGRES_PASSWORD`.
+- Use a sufficiently long random value for `JWT_SECRET`.
+- Keep `.env` private and never commit actual credentials.
+- The PostgreSQL credentials must match the values used by the Compose configuration.
+
+### 3. Build and start the application
+
+From the repository root, run:
+
+```bash
+docker compose up --build -d
+```
+
+Docker Compose automatically:
+
+1. Creates the application network.
+2. Starts PostgreSQL with persistent storage.
+3. Waits for PostgreSQL to become healthy.
+4. Runs the migration service.
+5. Applies pending migrations using `prisma migrate deploy`.
+6. Runs the database seed script.
+7. Starts the API after successful migration completion.
+8. Starts the frontend after the API becomes healthy.
+
+No manual `prisma migrate dev` command is required for the Docker deployment.
+
+### 4. Verify running containers
+
+```bash
+docker compose ps -a
+```
+
+Check the application logs:
+
+```bash
+docker compose logs postgres
+docker compose logs migrate
+docker compose logs api
+docker compose logs web
+```
+
+Follow logs continuously:
+
+```bash
+docker compose logs -f
+```
+
+### 5. Access the application
+
+| Service     | URL                   |
+| ----------- | --------------------- |
+| Frontend    | http://localhost:3000 |
+| Backend API | http://localhost:3001 |
+| PostgreSQL  | localhost:5433        |
+
+### 6. Database migrations and seeding
+
+The migration service uses:
+
+```bash
+prisma migrate deploy
+```
+
+This applies pending migrations in the production deployment workflow.
+
+After migrations complete successfully, the seed script runs to populate the database with initial data.
+
+The seed script should be idempotent, so running it again does not create duplicate seed records.
+
+For local development, `prisma migrate dev` can be used to create and apply migrations. It should not be used in the Docker deployment workflow.
+
+### 7. Stop the application
+
+Stop containers without deleting the database volume:
+
+```bash
+docker compose down
+```
+
+Start the application again:
+
+```bash
+docker compose up -d
+```
+
+To stop containers and remove the database volume:
+
+```bash
+docker compose down -v
+```
+
+**Warning:** The `-v` option permanently deletes the PostgreSQL data stored in the Compose volume. Only use it when you intentionally want to reset the database.
+
+## Local Development Setup
+
+For developers who want to run the API and frontend directly on their machine:
+
+### 1. Install dependencies
+
+```bash
+pnpm install
+```
+
+### 2. Configure environment variables
+
+Create your local environment file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Configure the local database connection using the PostgreSQL host port:
+
+```env
+NODE_ENV=development
+PORT=3001
+DATABASE_URL=postgresql://task_manager:YOUR_PASSWORD@localhost:5433/task_manager
+JWT_SECRET=YOUR_RANDOM_SECRET
+POSTGRES_USER=task_manager
+POSTGRES_DB=task_manager
+POSTGRES_PASSWORD=YOUR_PASSWORD
+```
+
+Ensure the database password matches `POSTGRES_PASSWORD`.
+
+### 3. Start PostgreSQL
+
+```bash
+docker compose up -d postgres
+```
+
+### 4. Generate Prisma Client
+
+```bash
+pnpm --filter @task-manager/api db:generate
+```
+
+### 5. Apply development migrations
+
+```bash
+pnpm --filter @task-manager/api db:migrate
+```
+
+### 6. Start the API
+
+```bash
+pnpm --filter @task-manager/api dev
+```
+
+### 7. Start the frontend
+
+Open another terminal:
+
+```bash
+pnpm --filter web dev
+```
+
+Application URLs:
+
+- Frontend: http://localhost:3000
+- Backend: http://localhost:3001
+
+## Testing
+
+The project uses Vitest, React Testing Library, MSW, and Playwright.
+
+### API unit tests
+
+```bash
+pnpm --filter @task-manager/api test
+```
+
+### Frontend unit tests
+
+```bash
+pnpm --filter web test
+```
+
+### API coverage
+
+```bash
+pnpm --filter @task-manager/api test:coverage
+```
+
+### Frontend coverage
+
+```bash
+pnpm --filter web test:coverage
+```
+
+### Playwright E2E tests
+
+```bash
+pnpm --filter web test:e2e
+```
+
+### View Playwright report
+
+```bash
+pnpm --filter web test:e2e:report
+```
+
+## Quality Checks
+
+Run the following commands from the repository root:
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm build
+```
+
+## CI/CD Pipeline
+
+GitHub Actions automatically runs the quality gate on pushes and pull requests.
+
+The pipeline includes:
+
+- Dependency installation using the frozen lockfile.
+- Shared package build.
+- Prisma Client generation.
+- Database migration execution.
+- ESLint checks.
+- TypeScript type checking.
+- API unit tests with coverage enforcement.
+- Frontend unit tests with coverage enforcement.
+- Playwright E2E tests.
+- Playwright report and test-result artifact uploads.
+- API and frontend production builds.
+
+### Test Reliability
+
+The Playwright CI configuration includes:
+
+- Two retries for failed tests.
+- Single-worker execution in CI.
+- Detection of flaky tests.
+- Prevention of accidentally committed `.only` tests.
+- Screenshot and trace collection for failures.
+
+Playwright artifacts are retained in GitHub Actions for seven days.
+
+## Development Workflow
+
+This repository uses pnpm workspaces to manage the frontend, backend, and shared package.
+
+Shared Zod schemas help maintain consistent validation between the frontend and backend.
+
+Husky pre-push hooks run quality checks before pushing changes.
+
+## License
+
+This project is currently maintained as a private learning and development project.

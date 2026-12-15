@@ -1,0 +1,39 @@
+﻿# Dependencies
+node_modules
+**/node_modules
+
+# Git history
+.git
+**/.git
+
+# Environment files and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+
+# Build output
+dist
+**/dist
+.next
+**/.next
+
+# Test artifacts
+coverage
+**/coverage
+playwright-report
+**/playwright-report
+test-results
+**/test-results
+
+# Local backup repository
+Task-Manager-backup.git
+
+# Editor and local tooling
+.vscode
+.idea
+
+# Operating system files
+.DS_Store
+Thumbs.db

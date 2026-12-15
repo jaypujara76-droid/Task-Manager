@@ -11,6 +11,7 @@
     "test": "vitest run",
     "db:generate": "prisma generate --config prisma.config.ts",
     "db:migrate": "prisma migrate dev --config prisma.config.ts",
+    "db:migrate:deploy": "prisma migrate deploy --config prisma.config.ts",
     "db:seed": "prisma db seed --config prisma.config.ts",
     "typecheck": "tsc --noEmit",
     "test:coverage": "vitest run --coverage"
