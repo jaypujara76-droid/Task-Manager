@@ -1,8 +1,5 @@
 import { z } from "zod";
-
-import { env } from "./env";
-
-const API_URL = `${env.NEXT_PUBLIC_API_URL}/api/v1`;
+const API_URL = "/api/v1";
 
 type ApiRequestOptions = RequestInit;
 export class ApiError extends Error {
