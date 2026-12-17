@@ -434,3 +434,5 @@ Husky pre-push hooks run quality checks before pushing changes.
 ## License
 
 This project is currently maintained as a private learning and development project.
+
+<!-- Vercel preview deployment test -->
