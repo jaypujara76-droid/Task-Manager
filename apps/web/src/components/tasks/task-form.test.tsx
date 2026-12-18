@@ -4,7 +4,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 
 import userEvent from "@testing-library/user-event";
 
-import { createTaskDirectAction } from "@/app/dashboard/prisma/actions";
+import { createTaskAction } from "@/app/dashboard/actions";
 
 import TaskForm from "./task-form";
 
@@ -16,8 +16,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 // Mock Server Action
-vi.mock("@/app/dashboard/prisma/actions", () => ({
-  createTaskDirectAction: vi.fn(),
+vi.mock("@/app/dashboard/actions", () => ({
+  createTaskAction: vi.fn(),
 }));
 
 // Mock TanStack Query
@@ -35,7 +35,7 @@ vi.mock("sonner", () => ({
   },
 }));
 
-const mockedCreateTaskAction = vi.mocked(createTaskDirectAction);
+const mockedCreateTaskAction = vi.mocked(createTaskAction);
 
 beforeEach(() => {
   vi.clearAllMocks();

@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { createTaskDirectAction } from "@/app/dashboard/prisma/actions";
+import { createTaskAction } from "@/app/dashboard/actions";
 import { initialActionState } from "@/app/dashboard/task-action-state";
 
 import SubmitButton from "./submit-button";
@@ -13,7 +13,7 @@ export default function TaskForm() {
   const queryClient = useQueryClient();
   const formRef = useRef<HTMLFormElement>(null);
 
-  const [state, formAction, isPending] = useActionState(createTaskDirectAction, initialActionState);
+  const [state, formAction, isPending] = useActionState(createTaskAction, initialActionState);
 
   useEffect(() => {
     if (state.ok) {
