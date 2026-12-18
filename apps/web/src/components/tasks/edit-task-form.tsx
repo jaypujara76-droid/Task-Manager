@@ -3,7 +3,7 @@
 import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
 
-import { updateTaskDirectAction } from "@/app/dashboard/prisma/actions";
+import { updateTaskAction } from "@/app/dashboard/actions";
 import { initialActionState } from "@/app/dashboard/task-action-state";
 
 import SubmitButton from "./submit-button";
@@ -25,7 +25,7 @@ export default function EditTaskForm({
   onSuccess,
   onCancel,
 }: EditTaskFormProps) {
-  const [state, formAction, isPending] = useActionState(updateTaskDirectAction, initialActionState);
+  const [state, formAction, isPending] = useActionState(updateTaskAction, initialActionState);
 
   useEffect(() => {
     if (state.ok) {
