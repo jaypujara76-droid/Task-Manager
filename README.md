@@ -62,6 +62,14 @@ The project follows a monorepo architecture with separate packages for the front
 - Automatic database migrations using `prisma migrate deploy`.
 - Database seeding after successful migrations.
 
+### Hosted Deployment and Operations
+
+- Vercel frontend and Render API with managed PostgreSQL.
+- Separate Railway staging database accessed through an SSH tunnel.
+- Database backup and selective restore validation using synthetic staging data.
+- HTTP uptime monitoring and email notifications.
+- Architecture Decision Records (ADRs).
+
 ## Technology Stack
 
 | Category          | Technologies                 |
@@ -81,6 +89,10 @@ The project follows a monorepo architecture with separate packages for the front
 | E2E testing       | Playwright                   |
 | CI/CD             | GitHub Actions               |
 | Containerization  | Docker, Docker Compose       |
+| Frontend hosting  | Vercel                       |
+| Backend hosting   | Render                       |
+| Staging database  | Railway PostgreSQL           |
+| Monitoring        | UptimeRobot                  |
 
 ## Project Structure
 
@@ -121,7 +133,14 @@ task-manager-api/
 │
 ├── .github/
 │   └── workflows/
-│       └── ci.yml
+│       ├── ci.yml
+│       └── production-migrations.yml
+│
+├── docs/
+│   └── adr/
+│       ├── 001-frontend-backend-hosting.md
+│       ├── 002-database-selection.md
+│       └── 003-api-communication.md
 │
 ├── compose.yaml
 ├── pnpm-workspace.yaml
@@ -244,7 +263,7 @@ The migration service uses:
 prisma migrate deploy
 ```
 
-This applies pending migrations in the production deployment workflow.
+This applies pending migrations in the Docker Compose deployment workflow.
 
 After migrations complete successfully, the seed script runs to populate the database with initial data.
 
@@ -314,6 +333,12 @@ docker compose up -d postgres
 
 ### 4. Generate Prisma Client
 
+Build the shared package before starting the applications:
+
+```bash
+pnpm --filter @task-manager/shared build
+```
+
 ```bash
 pnpm --filter @task-manager/api db:generate
 ```
@@ -332,7 +357,7 @@ pnpm --filter @task-manager/api dev
 
 ### 7. Start the frontend
 
-Open another terminal:
+Open another terminal. Configure `NEXT_PUBLIC_API_URL=http://localhost:3001` in `apps/web/.env.local` (or in the terminal environment). If `API_INTERNAL_URL` is set, ensure it points to the same local API.
 
 ```bash
 pnpm --filter web dev
@@ -431,8 +456,157 @@ Shared Zod schemas help maintain consistent validation between the frontend and 
 
 Husky pre-push hooks run quality checks before pushing changes.
 
+## Production Deployment
+
+The hosted application uses Vercel for Next.js, Render for Express, and Render PostgreSQL for persistent storage.
+
+- Frontend: https://task-manager-web-eta-five.vercel.app/
+- API documentation: https://task-manager-api-of41.onrender.com/docs.json
+
+```mermaid
+flowchart LR
+    Browser --> Web["Next.js / Vercel"]
+    Web --> API["Express / Render"]
+    API --> DB["PostgreSQL / Render"]
+```
+
+Browser API requests use relative `/api/v1` URLs. Next.js rewrites forward API requests to Express. Server Actions forward the authentication cookie to Express, which owns authorization, validation and database access.
+
+### Hosted environment variables
+
+| Service    | Variable                      | Purpose                                                     |
+| ---------- | ----------------------------- | ----------------------------------------------------------- |
+| Vercel     | `NEXT_PUBLIC_API_URL`         | Public API origin                                           |
+| Vercel     | `API_INTERNAL_URL` (optional) | Server-side API origin override                             |
+| Render API | `DATABASE_URL`                | Production PostgreSQL connection                            |
+| Render API | `JWT_SECRET`                  | Private authentication signing secret                       |
+| Render API | `NODE_ENV`                    | Production runtime mode                                     |
+| Render API | `PORT`                        | Hosting platform listener port                              |
+| Render API | `CORS_ORIGINS`                | Allowed browser origins where cross-origin access is needed |
+
+Keep database credentials and signing secrets out of frontend configuration and source control. Configure secrets using the hosting platform's environment settings.
+
+### Production migrations
+
+The manually triggered [production migrations workflow](.github/workflows/production-migrations.yml) uses a GitHub Actions secret named `PRODUCTION_DATABASE_URL`.
+
+Use `prisma migrate deploy` to apply committed migrations. Review migration changes, take a backup and confirm the target database before running the workflow. Review the workflow for any seed step before execution; demo credentials must not be seeded into production.
+
+## Environment Comparison
+
+| Component | Local development            | Staging                           | Production        |
+| --------- | ---------------------------- | --------------------------------- | ----------------- |
+| Frontend  | localhost:3000               | localhost:3003                    | Vercel            |
+| API       | localhost:3001               | localhost:3002                    | Render            |
+| Database  | Docker PostgreSQL, port 5433 | Railway PostgreSQL via SSH tunnel | Render PostgreSQL |
+| Data      | Development data             | Synthetic test data               | Production data   |
+| Purpose   | Development                  | Integration and recovery testing  | Live application  |
+
+The staging frontend and API run locally. Railway hosts only the staging database. A Vercel preview deployment is not automatically an isolated staging environment; its API and database configuration must be checked separately.
+
+## Staging Environment Setup
+
+Use a dedicated Railway project and database, separate from production. Install and authenticate the Railway CLI, link the staging project and configure SSH access.
+
+### Terminal 1: Database tunnel
+
+```powershell
+railway connect Postgres --tunnel-only
+```
+
+Keep the tunnel running and note its assigned local port. The port can change after reconnecting.
+
+### Terminal 2: Staging API
+
+From the repository root, set session-specific environment variables:
+
+```powershell
+$stagingPort = [int](Read-Host "Enter current tunnel port")
+$securePassword = Read-Host "Enter staging database password" -AsSecureString
+$credential = [System.Management.Automation.PSCredential]::new("postgres", $securePassword)
+$encodedPassword = [System.Uri]::EscapeDataString($credential.GetNetworkCredential().Password)
+$env:DATABASE_URL = "postgresql://postgres:${encodedPassword}@127.0.0.1:${stagingPort}/railway?uselibpqcompat=true&sslmode=require"
+Remove-Variable securePassword, credential, encodedPassword
+$env:JWT_SECRET = node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+$env:NODE_ENV = "development"
+$env:PORT = "3002"
+$env:CORS_ORIGINS = "http://localhost:3003"
+
+pnpm --filter @task-manager/api exec prisma migrate status --config prisma.config.ts
+pnpm --filter @task-manager/api dev
+```
+
+The TLS compatibility setting above was used for the staging SSH tunnel with a self-signed database certificate. It encrypts the connection but does not enforce full certificate identity verification. Prefer a trusted CA and full verification where available; do not copy this relaxation into production.
+
+Verify that the migration status identifies the Railway staging database before starting the API. If the tunnel disconnects, reconnect, update the port in the session connection string and restart the API.
+
+### Terminal 3: Staging frontend
+
+```powershell
+$env:NEXT_PUBLIC_API_URL = "http://localhost:3002"
+$env:API_INTERNAL_URL = "http://localhost:3002"
+pnpm --filter "./apps/web" dev --port 3003
+```
+
+Open http://localhost:3003 in a separate browser profile or private window. Cookies are not isolated by port. Verify registration, login, task creation, editing, completion, deletion and logout using synthetic data.
+
+Close the staging terminals when finished. Do not reuse staging environment variables for normal local development or production operations.
+
+## Database Backup and Restore
+
+PostgreSQL native tools (`pg_dump`, `pg_restore`, and `psql`) are used for database recovery exercises. Use a compatible PostgreSQL client version; the drill used PostgreSQL 18 tools in Docker.
+
+### Backup and recovery procedure
+
+1. Confirm the source database identity and use an authorized connection.
+2. Create a custom-format backup with `pg_dump -Fc`.
+3. Inspect the archive with `pg_restore --list`.
+4. Confirm the isolated staging destination before restoring.
+5. Restore the schema and migration history without copying production user or task data into staging.
+6. Create synthetic staging records and back up the staging database.
+7. Delete only the designated synthetic records in staging.
+8. Restore the selected user records before their dependent task records.
+9. Verify record counts, IDs, relationships, task values, migration history and sequence state.
+
+Store backups securely outside the repository. Backups may contain sensitive data, including password hashes. Never commit them or publish database connection strings.
+
+### Recovery drill result
+
+The selective staging restore was completed successfully. Synthetic user and task records were recovered and their relationships verified. Staging application CRUD operations were also verified against Railway.
+
+This exercise did not test a complete production disaster recovery or application rollback.
+
+## Uptime Monitoring
+
+UptimeRobot is configured with two HTTP/S monitors:
+
+| Monitor             | URL                                                  | Interval  |
+| ------------------- | ---------------------------------------------------- | --------- |
+| Production frontend | https://task-manager-web-eta-five.vercel.app/        | 5 minutes |
+| Production API      | https://task-manager-api-of41.onrender.com/docs.json | 5 minutes |
+
+Email notification delivery was verified using a test notification. Check the monitoring dashboard for current availability and incident history.
+
+These checks measure HTTP endpoint availability, not database readiness or end-to-end CRUD functionality. Frequent monitoring may affect free-tier hosting usage.
+
+## Architecture Decision Records
+
+| ADR                                                 | Decision                                        |
+| --------------------------------------------------- | ----------------------------------------------- |
+| [ADR-001](docs/adr/001-frontend-backend-hosting.md) | Frontend and backend hosting                    |
+| [ADR-002](docs/adr/002-database-selection.md)       | Database selection and recovery                 |
+| [ADR-003](docs/adr/003-api-communication.md)        | API communication and authentication boundaries |
+
+## Known Limitations and Future Improvements
+
+- Staging application services run locally rather than on dedicated hosted instances.
+- Free-tier hosting may have cold starts, resource limits and database retention limits.
+- Backup and restore procedures are manual; automated encrypted backups and retention policies are future improvements.
+- Full production disaster recovery and application rollback have not been tested.
+- HTTP uptime monitoring does not replace database readiness checks or synthetic end-to-end tests.
+- Review cookie and CSRF protections, database TLS verification and OpenAPI documentation consistency.
+- Verify required CI checks and review rules before merging production changes.
+
 ## License
 
 This project is currently maintained as a private learning and development project.
-
-<!-- Vercel preview deployment test -->
