@@ -27,19 +27,23 @@ const loginLimiter = rateLimit({
   },
 });
 
+// Request logger must run before other middleware.
+app.use(logger);
+
 app.use(helmet());
 
 app.use(
   cors({
     origin: env.CORS_ORIGINS,
     credentials: true,
+    exposedHeaders: ["X-Request-ID"],
   }),
-); // Limit incoming JSON request bodies to 10 KB
-app.use(express.json({ limit: "10kb" }));
-app.use(cookieParser());
+);
 
-// Request logger
-app.use(logger);
+// Limit incoming JSON request bodies to 10 KB.
+app.use(express.json({ limit: "10kb" }));
+
+app.use(cookieParser());
 
 // Swagger API documentation
 app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));

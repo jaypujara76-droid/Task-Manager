@@ -610,3 +610,57 @@ These checks measure HTTP endpoint availability, not database readiness or end-t
 ## License
 
 This project is currently maintained as a private learning and development project.
+
+## Logging and Observability
+
+The API uses Pino for structured logging and Sentry for exception monitoring.
+
+### Structured Logging
+
+- `pino` and `pino-http` provide application and HTTP request logging.
+- `pino-pretty` provides readable development logs.
+- Production logs use structured JSON.
+- Each HTTP request receives a unique UUID through the `X-Request-ID` response header.
+- Request logs include the HTTP method, path, status code and response duration.
+- Sensitive credentials, cookies, request bodies and query parameters are excluded or redacted by the configured serializers and redaction rules.
+
+### Error Monitoring
+
+Sentry captures unexpected application errors and server-side exceptions reported by the error handler.
+
+Manually captured request errors include the request ID, HTTP method and status code for correlation with backend logs.
+
+Sentry is disabled during automated tests and when no DSN is configured.
+
+### Health and Readiness Endpoints
+
+| Endpoint      | Purpose                 | Success | Failure |
+| ------------- | ----------------------- | ------- | ------- |
+| `GET /health` | Application liveness    | 200     | —       |
+| `GET /ready`  | PostgreSQL connectivity | 200     | 503     |
+
+The readiness endpoint executes a lightweight `SELECT 1` query with a three-second response timeout.
+
+The liveness endpoint remains independent of database connectivity.
+
+Neither endpoint requires authentication.
+
+### Environment Variables
+
+| Variable     | Required | Description                                                  |
+| ------------ | -------- | ------------------------------------------------------------ |
+| `LOG_LEVEL`  | No       | Overrides the default logging level                          |
+| `SENTRY_DSN` | No       | Enables Sentry error monitoring outside the test environment |
+
+Default logging levels are `debug` in development, `info` in production and `silent` during tests.
+
+### Verification
+
+```bash
+curl -i http://localhost:3001/health
+curl -i http://localhost:3001/ready
+
+pnpm --filter @task-manager/api test
+```
+
+Use the `X-Request-ID` response header to correlate HTTP requests with application logs and captured Sentry exceptions.
