@@ -1,11 +1,48 @@
-import { Request, Response, NextFunction } from "express";
+import { randomUUID } from "node:crypto";
+import { pinoHttp } from "pino-http";
 
-export const logger = (req: Request, res: Response, next: NextFunction) => {
-  const timestamp = new Date().toLocaleString("en-IN", {
-    timeZone: "Asia/Kolkata",
-  });
+import { logger as appLogger } from "../config/logger.js";
 
-  console.log(`[${timestamp}] ${req.method} ${req.originalUrl}`);
+export const logger = pinoHttp({
+  logger: appLogger,
 
-  next();
-};
+  genReqId: (_req, res) => {
+    const requestId = randomUUID();
+
+    res.setHeader("X-Request-ID", requestId);
+
+    return requestId;
+  },
+
+  customLogLevel: (_req, res, err) => {
+    if (err || res.statusCode >= 500) {
+      return "error";
+    }
+
+    if (res.statusCode >= 400) {
+      return "warn";
+    }
+
+    return "info";
+  },
+
+  customSuccessMessage: () => "Request completed",
+
+  customErrorMessage: () => "Request failed",
+
+  serializers: {
+    req: (req) => ({
+      id: req.id,
+      method: req.method,
+      url: req.url?.split("?")[0],
+    }),
+
+    res: (res) => ({
+      statusCode: res.statusCode,
+    }),
+
+    err: (err) => ({
+      type: err.type ?? "Error",
+    }),
+  },
+});

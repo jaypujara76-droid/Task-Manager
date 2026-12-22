@@ -6,13 +6,17 @@ const prismaMocks = vi.hoisted(() => ({
   findUserUnique: vi.fn(),
   findTasks: vi.fn(),
   countTasks: vi.fn(),
+  queryRaw: vi.fn(),
 }));
 
 vi.mock("../lib/prisma.js", () => ({
   default: {
+    $queryRaw: prismaMocks.queryRaw,
+
     user: {
       findUnique: prismaMocks.findUserUnique,
     },
+
     task: {
       findMany: prismaMocks.findTasks,
       count: prismaMocks.countTasks,
@@ -299,6 +303,65 @@ describe("Health API", () => {
     expect(response.body).toEqual({
       status: "ok",
       message: "Server is working",
+    });
+  });
+  describe("Readiness API", () => {
+    it("returns 200 when the database is available", async () => {
+      const response = await request(app).get("/ready");
+
+      expect(response.status).toBe(200);
+
+      expect(response.body).toEqual({
+        status: "ready",
+        database: "up",
+      });
+
+      expect(prismaMocks.queryRaw).toHaveBeenCalledTimes(1);
+
+      expect(response.headers["x-request-id"]).toBeDefined();
+    });
+
+    it("returns 503 when the database is unavailable", async () => {
+      prismaMocks.queryRaw.mockRejectedValueOnce(new Error("Database connection failed"));
+
+      const response = await request(app).get("/ready");
+
+      expect(response.status).toBe(503);
+
+      expect(response.body).toEqual({
+        status: "not_ready",
+        database: "down",
+      });
+
+      expect(response.headers["x-request-id"]).toBeDefined();
+    });
+
+    it("returns 503 when the database query times out", async () => {
+      prismaMocks.queryRaw.mockImplementationOnce(() => new Promise(() => {}));
+
+      const response = await request(app).get("/ready");
+
+      expect(response.status).toBe(503);
+
+      expect(response.body).toEqual({
+        status: "not_ready",
+        database: "down",
+      });
+    }, 10000);
+
+    it("keeps the liveness endpoint independent of the database", async () => {
+      prismaMocks.queryRaw.mockRejectedValue(new Error("Database unavailable"));
+
+      const response = await request(app).get("/health");
+
+      expect(response.status).toBe(200);
+
+      expect(response.body).toEqual({
+        status: "ok",
+        message: "Server is working",
+      });
+
+      expect(prismaMocks.queryRaw).not.toHaveBeenCalled();
     });
   });
 });

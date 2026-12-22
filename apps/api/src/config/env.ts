@@ -4,6 +4,9 @@ const envSchema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 
+    LOG_LEVEL: z.enum(["trace", "debug", "info", "warn", "error", "fatal", "silent"]).optional(),
+    SENTRY_DSN: z.string().url().optional().or(z.literal("")),
+
     PORT: z.preprocess(
       (value) => (value === undefined || value === "" ? 3001 : Number(value)),
       z.number().int().min(1).max(65535),

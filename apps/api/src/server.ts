@@ -10,8 +10,19 @@ dotenv.config({
 
 const { env } = await import("./config/env.js");
 
+// Initialize Sentry before loading the application.
+await import("./config/sentry.js");
+
+const { logger } = await import("./config/logger.js");
+
 const { default: app } = await import("./app.js");
 
 app.listen(env.PORT, () => {
-  console.log(`Server listening on port ${env.PORT}`);
+  logger.info(
+    {
+      port: env.PORT,
+      sentryEnabled: env.NODE_ENV !== "test" && Boolean(env.SENTRY_DSN),
+    },
+    "Server started successfully",
+  );
 });
