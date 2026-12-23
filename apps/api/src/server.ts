@@ -15,7 +15,13 @@ await import("./config/sentry.js");
 
 const { logger } = await import("./config/logger.js");
 
+// Import Redis connection function.
+const { connectRedis } = await import("./config/redis.js");
+
 const { default: app } = await import("./app.js");
+
+// Initialize Redis without blocking server startup.
+void connectRedis();
 
 app.listen(env.PORT, () => {
   logger.info(

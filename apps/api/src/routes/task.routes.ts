@@ -12,10 +12,37 @@ import { authenticate } from "../middlewares/authenticate.middleware.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { BadRequestError } from "../errors/BadRequestError.js";
 import prisma from "../lib/prisma.js";
-
+import { getTaskSummary, invalidateTaskSummary } from "../services/task-summary.service.js";
 const router = Router();
 
 router.use(authenticate);
+
+router.get(
+  "/summary",
+  asyncHandler(async (req, res) => {
+    const currentUser = req.user!;
+
+    const startTime = performance.now();
+
+    const { summary, cacheStatus } = await getTaskSummary(currentUser);
+
+    const durationMs = Number((performance.now() - startTime).toFixed(2));
+
+    req.log.info(
+      {
+        cacheStatus,
+        durationMs,
+        operation: "task-summary",
+      },
+      "Task summary retrieved",
+    );
+
+    res.setHeader("X-Cache", cacheStatus);
+    res.setHeader("Cache-Control", "private, no-store");
+
+    res.status(200).json(summary);
+  }),
+);
 
 router.get(
   "/",
@@ -234,21 +261,36 @@ router.delete(
     const id = Number(req.params.id);
     const currentUser = req.user!;
 
+    const where =
+      currentUser.role === "admin"
+        ? { id }
+        : {
+            id,
+            userId: currentUser.userId,
+          };
+
+    // Retrieve the owner before deleting the task.
+    const task = await prisma.task.findFirst({
+      where,
+      select: {
+        userId: true,
+      },
+    });
+
+    if (!task) {
+      throw new NotFoundError("Task not found");
+    }
+
     const result = await prisma.task.deleteMany({
-      where:
-        currentUser.role === "admin"
-          ? {
-              id,
-            }
-          : {
-              id,
-              userId: currentUser.userId,
-            },
+      where,
     });
 
     if (result.count === 0) {
       throw new NotFoundError("Task not found");
     }
+
+    // Invalidate the deleted task owner's cache.
+    await invalidateTaskSummary(task.userId);
 
     res.status(200).json({
       message: "Task deleted successfully",

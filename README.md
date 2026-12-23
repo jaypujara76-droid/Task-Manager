@@ -664,3 +664,110 @@ pnpm --filter @task-manager/api test
 ```
 
 Use the `X-Request-ID` response header to correlate HTTP requests with application logs and captured Sentry exceptions.
+
+## Redis Caching
+
+The Task Manager API uses Redis as an optional caching layer to reduce repeated PostgreSQL aggregate queries and improve response latency.
+
+### Features
+
+- Redis integration using `ioredis`.
+- Cache-aside pattern.
+- Configurable TTL (Time To Live), defaulting to 60 seconds.
+- User-specific and administrator-specific cache keys.
+- Cache invalidation after task creation, updates and deletion.
+- Graceful fallback to PostgreSQL when Redis is unavailable.
+- Structured cache logging using Pino.
+- Zod validation of cached data.
+
+### Start Redis locally
+
+```bash
+docker compose up -d redis
+```
+
+Verify the connection:
+
+```bash
+docker exec task-manager-redis redis-cli ping
+```
+
+### Environment variables
+
+| Variable            | Description                   | Default               |
+| ------------------- | ----------------------------- | --------------------- |
+| `REDIS_URL`         | Optional Redis connection URL | Disabled when omitted |
+| `CACHE_TTL_SECONDS` | Cache expiration in seconds   | `60`                  |
+
+Local development configuration:
+
+```env
+REDIS_URL=redis://127.0.0.1:6379
+CACHE_TTL_SECONDS=60
+```
+
+### Cached endpoint
+
+```http
+GET /api/v1/tasks/summary
+```
+
+Authentication is required.
+
+The existing paginated task endpoint also uses the cached summary service.
+
+### Cache response headers
+
+| Header value      | Description                                                  |
+| ----------------- | ------------------------------------------------------------ |
+| `X-Cache: HIT`    | Summary retrieved from Redis                                 |
+| `X-Cache: MISS`   | Summary retrieved from PostgreSQL and cached                 |
+| `X-Cache: BYPASS` | Summary retrieved from PostgreSQL without successful caching |
+
+### Cache keys
+
+```text
+tasks:summary:user:<userId>
+tasks:summary:admin:all
+```
+
+Task mutations invalidate the task owner's summary and the administrator's global summary.
+
+Cache invalidation is best-effort. Redis failures and concurrent requests may temporarily result in stale cached statistics until expiration.
+
+### Local performance benchmark
+
+Three paired requests were measured using the authenticated task summary endpoint.
+
+| Attempt | Cache MISS | Cache HIT |
+| ------- | ---------: | --------: |
+| 1       |  221.70 ms |  81.30 ms |
+| 2       |  194.50 ms |  40.30 ms |
+| 3       |  103.50 ms |  35.80 ms |
+| Average |  173.23 ms |  52.47 ms |
+
+Observed average latency reduction: approximately **69.71%**.
+
+Observed speed multiplier: approximately **3.30x**.
+
+These preliminary measurements include HTTP request overhead and were collected using a small local dataset. Production performance may differ.
+
+### Automated testing
+
+Redis caching is covered by 22 additional unit tests:
+
+- Cache reads, writes and deletion.
+- Default and custom TTL configuration.
+- Invalid cached data handling.
+- Cache HIT, MISS and BYPASS behavior.
+- User and administrator cache key isolation.
+- Cache invalidation.
+- Redis command failure handling.
+
+Run the API test suite:
+
+```bash
+pnpm --filter @task-manager/api test
+```
+
+Current API test results: 86 tests passing
