@@ -70,6 +70,9 @@ importers:
       helmet:
         specifier: ^8.3.0
         version: 8.3.0
+      ioredis:
+        specifier: ^6.2.0
+        version: 6.2.0
       jsonwebtoken:
         specifier: ^9.0.3
         version: 9.0.3
@@ -1219,6 +1222,12 @@ packages:
     peerDependenciesMeta:
       "@types/node":
         optional: true
+
+  "@ioredis/commands@2.4.0":
+    resolution:
+      {
+        integrity: sha512-fyu7ZM5RvtsYZ3pz4DFlPqSGB3aoVD9ir0vL6/TLtRo8EMuC7f0Z+qGBskDkUL/gJs5fzelxityZAfNNUCrVrQ==,
+      }
 
   "@isaacs/nonrecursive-glob-match@1.1.9":
     resolution:
@@ -4752,6 +4761,13 @@ packages:
       }
     engines: { node: ">=12" }
 
+  ioredis@6.2.0:
+    resolution:
+      {
+        integrity: sha512-83CkI1bvtxX/Cw02kXUpLe4vrc5UX1N4q3iQawwXTiM2/+G0zSzkvUrTxn8fW4dCuWe5yDOd/HoYfmGLtk4Nfg==,
+      }
+    engines: { node: ">=20.0.0" }
+
   ip-address@10.7.4:
     resolution:
       {
@@ -6393,6 +6409,13 @@ packages:
       }
     engines: { node: ">=8" }
 
+  redis-errors@1.2.0:
+    resolution:
+      {
+        integrity: sha512-1qny3OExCf0UvUV/5wpYKf2YwPcOqXzkwKKSmKHiE6ZMQs5heeE/c8eXK+PNllPvmjgAbfnsbpkGZWy8cBpn9w==,
+      }
+    engines: { node: ">=4" }
+
   reflect.getprototypeof@1.0.10:
     resolution:
       {
@@ -6779,6 +6802,12 @@ packages:
     resolution:
       {
         integrity: sha512-1XMJE5fQo1jGH6Y/7ebnwPOBEkIEnT4QF32d5R1+VXdXveM0IBMJt8zfaxX1P3QhVwrYe+576+jkANtSS2mBbw==,
+      }
+
+  standard-as-callback@2.1.0:
+    resolution:
+      {
+        integrity: sha512-qoRRSyROncaz1z0mvYqIE4lCd9p2R90i6GxW3uZv5ucSu8tU7B5HXUP1gG8pVZsYNVaXjk8ClXHPttLyxAL48A==,
       }
 
   statuses@2.0.2:
@@ -8086,6 +8115,8 @@ snapshots:
     optionalDependencies:
       "@types/node": 26.6.5
     optional: true
+
+  "@ioredis/commands@2.4.0": {}
 
   "@isaacs/nonrecursive-glob-match@1.1.9": {}
 
@@ -10403,6 +10434,16 @@ snapshots:
 
   internmap@2.0.3: {}
 
+  ioredis@6.2.0:
+    dependencies:
+      "@ioredis/commands": 2.4.0
+      debug: 4.4.3
+      denque: 2.1.0
+      redis-errors: 1.2.0
+      standard-as-callback: 2.1.0
+    transitivePeerDependencies:
+      - supports-color
+
   ip-address@10.7.4: {}
 
   ipaddr.js@1.9.1: {}
@@ -11404,6 +11445,8 @@ snapshots:
       indent-string: 4.0.0
       strip-indent: 3.0.0
 
+  redis-errors@1.2.0: {}
+
   reflect.getprototypeof@1.0.10:
     dependencies:
       call-bind: 1.0.9
@@ -11684,6 +11727,8 @@ snapshots:
   stable-hash@0.0.5: {}
 
   stackback@0.0.2: {}
+
+  standard-as-callback@2.1.0: {}
 
   statuses@2.0.2: {}
 

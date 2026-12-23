@@ -31,6 +31,21 @@ registry.registerComponent("securitySchemes", "BearerAuth", {
 const errorResponseSchema = z.object({
   message: z.string(),
 });
+const taskSummarySchema = z.object({
+  totalTasks: z.number().int().nonnegative(),
+  completedTasks: z.number().int().nonnegative(),
+  remainingTasks: z.number().int().nonnegative(),
+});
+
+const cacheResponseHeaders = {
+  "X-Cache": {
+    description: "Cache status of the task summary",
+    schema: {
+      type: "string" as const,
+      enum: ["HIT", "MISS", "BYPASS"],
+    },
+  },
+};
 
 // Task ID parameter
 const taskIdParamsSchema = z.object({
@@ -43,7 +58,8 @@ registry.registerPath({
   path: "/tasks",
   tags: ["Tasks"],
   summary: "Get all tasks",
-  description: "Returns paginated tasks with status filtering and global summary counts.",
+  description:
+    "Returns paginated tasks with status filtering and cached summary counts. Users receive their own tasks, while administrators can access all tasks.",
   security: [{ BearerAuth: [] }],
   request: {
     query: taskQuerySchema,
@@ -51,14 +67,12 @@ registry.registerPath({
   responses: {
     200: {
       description: "Tasks retrieved successfully",
+      headers: cacheResponseHeaders,
       content: {
         "application/json": {
-          schema: z.object({
+          schema: taskSummarySchema.extend({
             data: z.array(taskSchema),
             nextCursor: z.string().nullable(),
-            totalTasks: z.number(),
-            completedTasks: z.number(),
-            remainingTasks: z.number(),
           }),
         },
       },
@@ -73,6 +87,44 @@ registry.registerPath({
     },
     401: {
       description: "Authentication required",
+    },
+  },
+});
+
+// GET /tasks/summary
+registry.registerPath({
+  method: "get",
+  path: "/tasks/summary",
+  tags: ["Tasks"],
+  summary: "Get cached task summary",
+  description:
+    "Returns total, completed and remaining task counts. Uses Redis caching with a configurable TTL and falls back to PostgreSQL when Redis is unavailable. Users receive their own statistics, while administrators receive global statistics.",
+  security: [{ BearerAuth: [] }],
+  responses: {
+    200: {
+      description: "Task summary retrieved successfully",
+      headers: cacheResponseHeaders,
+      content: {
+        "application/json": {
+          schema: taskSummarySchema,
+        },
+      },
+    },
+    401: {
+      description: "Authentication required",
+      content: {
+        "application/json": {
+          schema: errorResponseSchema,
+        },
+      },
+    },
+    500: {
+      description: "Internal server error",
+      content: {
+        "application/json": {
+          schema: errorResponseSchema,
+        },
+      },
     },
   },
 });

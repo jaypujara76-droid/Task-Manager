@@ -43,6 +43,8 @@ export const loggerOptions: pino.LoggerOptions = {
       "*.token",
       "*.accessToken",
       "*.refreshToken",
+      "REDIS_URL",
+      "*.REDIS_URL",
     ],
 
     censor: "[REDACTED]",
