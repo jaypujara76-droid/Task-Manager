@@ -7,7 +7,8 @@ import { logout as logoutUser } from "@/lib/auth-api";
 import { getTasks, replaceTask, deleteTask } from "@/lib/task-api";
 import EditTaskForm from "@/components/tasks/edit-task-form";
 import TaskForm from "@/components/tasks/task-form";
-
+import { TaskAttachments } from "@/components/tasks/task-attachments";
+import { attachmentKeys } from "@/hooks/use-attachments";
 type Task = {
   id: number;
   title: string;
@@ -74,13 +75,25 @@ export default function DashboardPage({ user }: { user: User }) {
   const deleteTaskMutation = useMutation({
     mutationFn: (id: number) => deleteTask(id),
 
-    onSuccess: async () => {
-      // Close the delete confirmation dialog
+    onSuccess: async (_data, deletedTaskId) => {
+      // Close the delete confirmation dialog.
       setTaskToDelete(null);
 
-      // Refresh the task list
+      // Cancel outstanding attachment queries.
+      await queryClient.cancelQueries({
+        queryKey: attachmentKeys.byTask(deletedTaskId),
+        exact: true,
+      });
+
+      // Refresh the task list.
       await queryClient.invalidateQueries({
         queryKey: ["tasks"],
+      });
+
+      // Remove cached attachments for the deleted task.
+      queryClient.removeQueries({
+        queryKey: attachmentKeys.byTask(deletedTaskId),
+        exact: true,
       });
     },
 
@@ -430,6 +443,7 @@ export default function DashboardPage({ user }: { user: User }) {
                       </div>
                     </div>
                   )}
+                  <TaskAttachments taskId={task.id} />
                 </article>
               ))}
             </div>

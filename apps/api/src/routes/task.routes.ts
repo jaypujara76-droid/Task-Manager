@@ -13,6 +13,8 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { BadRequestError } from "../errors/BadRequestError.js";
 import prisma from "../lib/prisma.js";
 import { getTaskSummary, invalidateTaskSummary } from "../services/task-summary.service.js";
+import { cleanupTaskAttachments } from "../services/attachment.service.js";
+import { AppError } from "../errors/AppError.js";
 const router = Router();
 
 router.use(authenticate);
@@ -261,6 +263,10 @@ router.delete(
     const id = Number(req.params.id);
     const currentUser = req.user!;
 
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      throw new BadRequestError("Invalid task ID.");
+    }
+
     const where =
       currentUser.role === "admin"
         ? { id }
@@ -269,33 +275,91 @@ router.delete(
             userId: currentUser.userId,
           };
 
-    // Retrieve the owner before deleting the task.
-    const task = await prisma.task.findFirst({
-      where,
-      select: {
-        userId: true,
-      },
-    });
+    // Delete the task and its attachment records atomically.
+    const deletedTask = await prisma
+      .$transaction(
+        async (tx) => {
+          // Verify task ownership.
+          const task = await tx.task.findFirst({
+            where,
+            select: {
+              userId: true,
+            },
+          });
 
-    if (!task) {
-      throw new NotFoundError("Task not found");
-    }
+          if (!task) {
+            throw new NotFoundError("Task not found");
+          }
 
-    const result = await prisma.task.deleteMany({
-      where,
-    });
+          // Retrieve attachment storage keys.
+          const attachments = await tx.attachment.findMany({
+            where: {
+              taskId: id,
+            },
+            select: {
+              id: true,
+              storageKey: true,
+              pendingKey: true,
+              status: true,
+            },
+          });
 
-    if (result.count === 0) {
-      throw new NotFoundError("Task not found");
-    }
+          // Delete only the attachment versions we retrieved.
+          for (const attachment of attachments) {
+            const result = await tx.attachment.deleteMany({
+              where: {
+                id: attachment.id,
+                taskId: id,
+                status: attachment.status,
+                storageKey: attachment.storageKey,
+              },
+            });
+
+            if (result.count !== 1) {
+              throw new AppError("Task attachments changed. Please retry deletion.", 409);
+            }
+          }
+
+          // Delete the task after removing attachment records.
+          const result = await tx.task.deleteMany({
+            where,
+          });
+
+          if (result.count === 0) {
+            throw new NotFoundError("Task not found");
+          }
+
+          return {
+            userId: task.userId,
+            attachments,
+          };
+        },
+        {
+          isolationLevel: "Serializable",
+        },
+      )
+      .catch((error: unknown) => {
+        if (
+          typeof error === "object" &&
+          error !== null &&
+          "code" in error &&
+          (error.code === "P2034" || error.code === "P2003")
+        ) {
+          throw new AppError("Task changed during deletion. Please retry.", 409);
+        }
+
+        throw error;
+      });
 
     // Invalidate the deleted task owner's cache.
-    await invalidateTaskSummary(task.userId);
+    await invalidateTaskSummary(deletedTask.userId);
+
+    // Clean up storage only after the transaction commits.
+    await cleanupTaskAttachments(deletedTask.attachments);
 
     res.status(200).json({
       message: "Task deleted successfully",
     });
   }),
 );
-
 export default router;

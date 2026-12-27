@@ -221,6 +221,7 @@ export type UserWhereInput = {
   role?: Prisma.StringFilter<"User"> | string;
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string;
   tasks?: Prisma.TaskListRelationFilter;
+  attachments?: Prisma.AttachmentListRelationFilter;
 };
 
 export type UserOrderByWithRelationInput = {
@@ -231,6 +232,7 @@ export type UserOrderByWithRelationInput = {
   role?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   tasks?: Prisma.TaskOrderByRelationAggregateInput;
+  attachments?: Prisma.AttachmentOrderByRelationAggregateInput;
 };
 
 export type UserWhereUniqueInput = Prisma.AtLeast<
@@ -245,6 +247,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<
     role?: Prisma.StringFilter<"User"> | string;
     createdAt?: Prisma.DateTimeFilter<"User"> | Date | string;
     tasks?: Prisma.TaskListRelationFilter;
+    attachments?: Prisma.AttachmentListRelationFilter;
   },
   "id" | "username" | "email"
 >;
@@ -282,6 +285,7 @@ export type UserCreateInput = {
   role?: string;
   createdAt?: Date | string;
   tasks?: Prisma.TaskCreateNestedManyWithoutUserInput;
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUploadedByInput;
 };
 
 export type UserUncheckedCreateInput = {
@@ -292,6 +296,7 @@ export type UserUncheckedCreateInput = {
   role?: string;
   createdAt?: Date | string;
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutUserInput;
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploadedByInput;
 };
 
 export type UserUpdateInput = {
@@ -301,6 +306,7 @@ export type UserUpdateInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   tasks?: Prisma.TaskUpdateManyWithoutUserNestedInput;
+  attachments?: Prisma.AttachmentUpdateManyWithoutUploadedByNestedInput;
 };
 
 export type UserUncheckedUpdateInput = {
@@ -311,6 +317,7 @@ export type UserUncheckedUpdateInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutUserNestedInput;
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploadedByNestedInput;
 };
 
 export type UserCreateManyInput = {
@@ -421,12 +428,39 @@ export type UserUpdateOneRequiredWithoutTasksNestedInput = {
   >;
 };
 
+export type UserCreateNestedOneWithoutAttachmentsInput = {
+  create?: Prisma.XOR<
+    Prisma.UserCreateWithoutAttachmentsInput,
+    Prisma.UserUncheckedCreateWithoutAttachmentsInput
+  >;
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAttachmentsInput;
+  connect?: Prisma.UserWhereUniqueInput;
+};
+
+export type UserUpdateOneRequiredWithoutAttachmentsNestedInput = {
+  create?: Prisma.XOR<
+    Prisma.UserCreateWithoutAttachmentsInput,
+    Prisma.UserUncheckedCreateWithoutAttachmentsInput
+  >;
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAttachmentsInput;
+  upsert?: Prisma.UserUpsertWithoutAttachmentsInput;
+  connect?: Prisma.UserWhereUniqueInput;
+  update?: Prisma.XOR<
+    Prisma.XOR<
+      Prisma.UserUpdateToOneWithWhereWithoutAttachmentsInput,
+      Prisma.UserUpdateWithoutAttachmentsInput
+    >,
+    Prisma.UserUncheckedUpdateWithoutAttachmentsInput
+  >;
+};
+
 export type UserCreateWithoutTasksInput = {
   username: string;
   email: string;
   passwordHash: string;
   role?: string;
   createdAt?: Date | string;
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUploadedByInput;
 };
 
 export type UserUncheckedCreateWithoutTasksInput = {
@@ -436,6 +470,7 @@ export type UserUncheckedCreateWithoutTasksInput = {
   passwordHash: string;
   role?: string;
   createdAt?: Date | string;
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploadedByInput;
 };
 
 export type UserCreateOrConnectWithoutTasksInput = {
@@ -469,6 +504,7 @@ export type UserUpdateWithoutTasksInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string;
   role?: Prisma.StringFieldUpdateOperationsInput | string;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  attachments?: Prisma.AttachmentUpdateManyWithoutUploadedByNestedInput;
 };
 
 export type UserUncheckedUpdateWithoutTasksInput = {
@@ -478,6 +514,73 @@ export type UserUncheckedUpdateWithoutTasksInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string;
   role?: Prisma.StringFieldUpdateOperationsInput | string;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploadedByNestedInput;
+};
+
+export type UserCreateWithoutAttachmentsInput = {
+  username: string;
+  email: string;
+  passwordHash: string;
+  role?: string;
+  createdAt?: Date | string;
+  tasks?: Prisma.TaskCreateNestedManyWithoutUserInput;
+};
+
+export type UserUncheckedCreateWithoutAttachmentsInput = {
+  id?: number;
+  username: string;
+  email: string;
+  passwordHash: string;
+  role?: string;
+  createdAt?: Date | string;
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutUserInput;
+};
+
+export type UserCreateOrConnectWithoutAttachmentsInput = {
+  where: Prisma.UserWhereUniqueInput;
+  create: Prisma.XOR<
+    Prisma.UserCreateWithoutAttachmentsInput,
+    Prisma.UserUncheckedCreateWithoutAttachmentsInput
+  >;
+};
+
+export type UserUpsertWithoutAttachmentsInput = {
+  update: Prisma.XOR<
+    Prisma.UserUpdateWithoutAttachmentsInput,
+    Prisma.UserUncheckedUpdateWithoutAttachmentsInput
+  >;
+  create: Prisma.XOR<
+    Prisma.UserCreateWithoutAttachmentsInput,
+    Prisma.UserUncheckedCreateWithoutAttachmentsInput
+  >;
+  where?: Prisma.UserWhereInput;
+};
+
+export type UserUpdateToOneWithWhereWithoutAttachmentsInput = {
+  where?: Prisma.UserWhereInput;
+  data: Prisma.XOR<
+    Prisma.UserUpdateWithoutAttachmentsInput,
+    Prisma.UserUncheckedUpdateWithoutAttachmentsInput
+  >;
+};
+
+export type UserUpdateWithoutAttachmentsInput = {
+  username?: Prisma.StringFieldUpdateOperationsInput | string;
+  email?: Prisma.StringFieldUpdateOperationsInput | string;
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string;
+  role?: Prisma.StringFieldUpdateOperationsInput | string;
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  tasks?: Prisma.TaskUpdateManyWithoutUserNestedInput;
+};
+
+export type UserUncheckedUpdateWithoutAttachmentsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number;
+  username?: Prisma.StringFieldUpdateOperationsInput | string;
+  email?: Prisma.StringFieldUpdateOperationsInput | string;
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string;
+  role?: Prisma.StringFieldUpdateOperationsInput | string;
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutUserNestedInput;
 };
 
 /**
@@ -486,12 +589,14 @@ export type UserUncheckedUpdateWithoutTasksInput = {
 
 export type UserCountOutputType = {
   tasks: number;
+  attachments: number;
 };
 
 export type UserCountOutputTypeSelect<
   ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
 > = {
   tasks?: boolean | UserCountOutputTypeCountTasksArgs;
+  attachments?: boolean | UserCountOutputTypeCountAttachmentsArgs;
 };
 
 /**
@@ -515,6 +620,15 @@ export type UserCountOutputTypeCountTasksArgs<
   where?: Prisma.TaskWhereInput;
 };
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAttachmentsArgs<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+> = {
+  where?: Prisma.AttachmentWhereInput;
+};
+
 export type UserSelect<
   ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
 > = runtime.Types.Extensions.GetSelect<
@@ -526,6 +640,7 @@ export type UserSelect<
     role?: boolean;
     createdAt?: boolean;
     tasks?: boolean | Prisma.User$tasksArgs<ExtArgs>;
+    attachments?: boolean | Prisma.User$attachmentsArgs<ExtArgs>;
     _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>;
   },
   ExtArgs["result"]["user"]
@@ -578,6 +693,7 @@ export type UserInclude<
   ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
 > = {
   tasks?: boolean | Prisma.User$tasksArgs<ExtArgs>;
+  attachments?: boolean | Prisma.User$attachmentsArgs<ExtArgs>;
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>;
 };
 export type UserIncludeCreateManyAndReturn<
@@ -593,6 +709,7 @@ export type $UserPayload<
   name: "User";
   objects: {
     tasks: Prisma.$TaskPayload<ExtArgs>[];
+    attachments: Prisma.$AttachmentPayload<ExtArgs>[];
   };
   scalars: runtime.Types.Extensions.GetPayloadResult<
     {
@@ -1118,6 +1235,17 @@ export interface Prisma__UserClient<
     | runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>
     | Null
   >;
+  attachments<T extends Prisma.User$attachmentsArgs<ExtArgs> = {}>(
+    args?: Prisma.Subset<T, Prisma.User$attachmentsArgs<ExtArgs>>,
+  ): Prisma.PrismaPromise<
+    | runtime.Types.Result.GetResult<
+        Prisma.$AttachmentPayload<ExtArgs>,
+        T,
+        "findMany",
+        GlobalOmitOptions
+      >
+    | Null
+  >;
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1598,6 +1726,32 @@ export type User$tasksArgs<
   take?: number;
   skip?: number;
   distinct?: Prisma.TaskScalarFieldEnum | Prisma.TaskScalarFieldEnum[];
+};
+
+/**
+ * User.attachments
+ */
+export type User$attachmentsArgs<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+> = {
+  /**
+   * Select specific fields to fetch from the Attachment
+   */
+  select?: Prisma.AttachmentSelect<ExtArgs> | null;
+  /**
+   * Omit specific fields from the Attachment
+   */
+  omit?: Prisma.AttachmentOmit<ExtArgs> | null;
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AttachmentInclude<ExtArgs> | null;
+  where?: Prisma.AttachmentWhereInput;
+  orderBy?: Prisma.AttachmentOrderByWithRelationInput | Prisma.AttachmentOrderByWithRelationInput[];
+  cursor?: Prisma.AttachmentWhereUniqueInput;
+  take?: number;
+  skip?: number;
+  distinct?: Prisma.AttachmentScalarFieldEnum | Prisma.AttachmentScalarFieldEnum[];
 };
 
 /**

@@ -233,6 +233,7 @@ export type TaskWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Task"> | Date | string;
   updatedAt?: Prisma.DateTimeFilter<"Task"> | Date | string;
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>;
+  attachments?: Prisma.AttachmentListRelationFilter;
 };
 
 export type TaskOrderByWithRelationInput = {
@@ -244,6 +245,7 @@ export type TaskOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
   user?: Prisma.UserOrderByWithRelationInput;
+  attachments?: Prisma.AttachmentOrderByRelationAggregateInput;
 };
 
 export type TaskWhereUniqueInput = Prisma.AtLeast<
@@ -259,6 +261,7 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<
     createdAt?: Prisma.DateTimeFilter<"Task"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"Task"> | Date | string;
     user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>;
+    attachments?: Prisma.AttachmentListRelationFilter;
   },
   "id"
 >;
@@ -298,6 +301,7 @@ export type TaskCreateInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   user: Prisma.UserCreateNestedOneWithoutTasksInput;
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput;
 };
 
 export type TaskUncheckedCreateInput = {
@@ -308,6 +312,7 @@ export type TaskUncheckedCreateInput = {
   userId: number;
   createdAt?: Date | string;
   updatedAt?: Date | string;
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput;
 };
 
 export type TaskUpdateInput = {
@@ -317,6 +322,7 @@ export type TaskUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   user?: Prisma.UserUpdateOneRequiredWithoutTasksNestedInput;
+  attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput;
 };
 
 export type TaskUncheckedUpdateInput = {
@@ -327,6 +333,7 @@ export type TaskUncheckedUpdateInput = {
   userId?: Prisma.IntFieldUpdateOperationsInput | number;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput;
 };
 
 export type TaskCreateManyInput = {
@@ -407,6 +414,11 @@ export type TaskSumOrderByAggregateInput = {
   userId?: Prisma.SortOrder;
 };
 
+export type TaskScalarRelationFilter = {
+  is?: Prisma.TaskWhereInput;
+  isNot?: Prisma.TaskWhereInput;
+};
+
 export type TaskCreateNestedManyWithoutUserInput = {
   create?:
     | Prisma.XOR<Prisma.TaskCreateWithoutUserInput, Prisma.TaskUncheckedCreateWithoutUserInput>
@@ -485,12 +497,39 @@ export type BoolFieldUpdateOperationsInput = {
   set?: boolean;
 };
 
+export type TaskCreateNestedOneWithoutAttachmentsInput = {
+  create?: Prisma.XOR<
+    Prisma.TaskCreateWithoutAttachmentsInput,
+    Prisma.TaskUncheckedCreateWithoutAttachmentsInput
+  >;
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutAttachmentsInput;
+  connect?: Prisma.TaskWhereUniqueInput;
+};
+
+export type TaskUpdateOneRequiredWithoutAttachmentsNestedInput = {
+  create?: Prisma.XOR<
+    Prisma.TaskCreateWithoutAttachmentsInput,
+    Prisma.TaskUncheckedCreateWithoutAttachmentsInput
+  >;
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutAttachmentsInput;
+  upsert?: Prisma.TaskUpsertWithoutAttachmentsInput;
+  connect?: Prisma.TaskWhereUniqueInput;
+  update?: Prisma.XOR<
+    Prisma.XOR<
+      Prisma.TaskUpdateToOneWithWhereWithoutAttachmentsInput,
+      Prisma.TaskUpdateWithoutAttachmentsInput
+    >,
+    Prisma.TaskUncheckedUpdateWithoutAttachmentsInput
+  >;
+};
+
 export type TaskCreateWithoutUserInput = {
   title: string;
   description?: string | null;
   completed?: boolean;
   createdAt?: Date | string;
   updatedAt?: Date | string;
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput;
 };
 
 export type TaskUncheckedCreateWithoutUserInput = {
@@ -500,6 +539,7 @@ export type TaskUncheckedCreateWithoutUserInput = {
   completed?: boolean;
   createdAt?: Date | string;
   updatedAt?: Date | string;
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput;
 };
 
 export type TaskCreateOrConnectWithoutUserInput = {
@@ -544,6 +584,72 @@ export type TaskScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Task"> | Date | string;
 };
 
+export type TaskCreateWithoutAttachmentsInput = {
+  title: string;
+  description?: string | null;
+  completed?: boolean;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
+  user: Prisma.UserCreateNestedOneWithoutTasksInput;
+};
+
+export type TaskUncheckedCreateWithoutAttachmentsInput = {
+  id?: number;
+  title: string;
+  description?: string | null;
+  completed?: boolean;
+  userId: number;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
+};
+
+export type TaskCreateOrConnectWithoutAttachmentsInput = {
+  where: Prisma.TaskWhereUniqueInput;
+  create: Prisma.XOR<
+    Prisma.TaskCreateWithoutAttachmentsInput,
+    Prisma.TaskUncheckedCreateWithoutAttachmentsInput
+  >;
+};
+
+export type TaskUpsertWithoutAttachmentsInput = {
+  update: Prisma.XOR<
+    Prisma.TaskUpdateWithoutAttachmentsInput,
+    Prisma.TaskUncheckedUpdateWithoutAttachmentsInput
+  >;
+  create: Prisma.XOR<
+    Prisma.TaskCreateWithoutAttachmentsInput,
+    Prisma.TaskUncheckedCreateWithoutAttachmentsInput
+  >;
+  where?: Prisma.TaskWhereInput;
+};
+
+export type TaskUpdateToOneWithWhereWithoutAttachmentsInput = {
+  where?: Prisma.TaskWhereInput;
+  data: Prisma.XOR<
+    Prisma.TaskUpdateWithoutAttachmentsInput,
+    Prisma.TaskUncheckedUpdateWithoutAttachmentsInput
+  >;
+};
+
+export type TaskUpdateWithoutAttachmentsInput = {
+  title?: Prisma.StringFieldUpdateOperationsInput | string;
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  completed?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  user?: Prisma.UserUpdateOneRequiredWithoutTasksNestedInput;
+};
+
+export type TaskUncheckedUpdateWithoutAttachmentsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number;
+  title?: Prisma.StringFieldUpdateOperationsInput | string;
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  completed?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  userId?: Prisma.IntFieldUpdateOperationsInput | number;
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+};
+
 export type TaskCreateManyUserInput = {
   id?: number;
   title: string;
@@ -559,6 +665,7 @@ export type TaskUpdateWithoutUserInput = {
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput;
 };
 
 export type TaskUncheckedUpdateWithoutUserInput = {
@@ -568,6 +675,7 @@ export type TaskUncheckedUpdateWithoutUserInput = {
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput;
 };
 
 export type TaskUncheckedUpdateManyWithoutUserInput = {
@@ -577,6 +685,41 @@ export type TaskUncheckedUpdateManyWithoutUserInput = {
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+};
+
+/**
+ * Count Type TaskCountOutputType
+ */
+
+export type TaskCountOutputType = {
+  attachments: number;
+};
+
+export type TaskCountOutputTypeSelect<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+> = {
+  attachments?: boolean | TaskCountOutputTypeCountAttachmentsArgs;
+};
+
+/**
+ * TaskCountOutputType without action
+ */
+export type TaskCountOutputTypeDefaultArgs<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+> = {
+  /**
+   * Select specific fields to fetch from the TaskCountOutputType
+   */
+  select?: Prisma.TaskCountOutputTypeSelect<ExtArgs> | null;
+};
+
+/**
+ * TaskCountOutputType without action
+ */
+export type TaskCountOutputTypeCountAttachmentsArgs<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+> = {
+  where?: Prisma.AttachmentWhereInput;
 };
 
 export type TaskSelect<
@@ -591,6 +734,8 @@ export type TaskSelect<
     createdAt?: boolean;
     updatedAt?: boolean;
     user?: boolean | Prisma.UserDefaultArgs<ExtArgs>;
+    attachments?: boolean | Prisma.Task$attachmentsArgs<ExtArgs>;
+    _count?: boolean | Prisma.TaskCountOutputTypeDefaultArgs<ExtArgs>;
   },
   ExtArgs["result"]["task"]
 >;
@@ -647,6 +792,8 @@ export type TaskInclude<
   ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
 > = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>;
+  attachments?: boolean | Prisma.Task$attachmentsArgs<ExtArgs>;
+  _count?: boolean | Prisma.TaskCountOutputTypeDefaultArgs<ExtArgs>;
 };
 export type TaskIncludeCreateManyAndReturn<
   ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
@@ -665,6 +812,7 @@ export type $TaskPayload<
   name: "Task";
   objects: {
     user: Prisma.$UserPayload<ExtArgs>;
+    attachments: Prisma.$AttachmentPayload<ExtArgs>[];
   };
   scalars: runtime.Types.Extensions.GetPayloadResult<
     {
@@ -1199,6 +1347,17 @@ export interface Prisma__TaskClient<
     ExtArgs,
     GlobalOmitOptions
   >;
+  attachments<T extends Prisma.Task$attachmentsArgs<ExtArgs> = {}>(
+    args?: Prisma.Subset<T, Prisma.Task$attachmentsArgs<ExtArgs>>,
+  ): Prisma.PrismaPromise<
+    | runtime.Types.Result.GetResult<
+        Prisma.$AttachmentPayload<ExtArgs>,
+        T,
+        "findMany",
+        GlobalOmitOptions
+      >
+    | Null
+  >;
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1662,6 +1821,32 @@ export type TaskDeleteManyArgs<
    * Limit how many Tasks to delete.
    */
   limit?: number;
+};
+
+/**
+ * Task.attachments
+ */
+export type Task$attachmentsArgs<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+> = {
+  /**
+   * Select specific fields to fetch from the Attachment
+   */
+  select?: Prisma.AttachmentSelect<ExtArgs> | null;
+  /**
+   * Omit specific fields from the Attachment
+   */
+  omit?: Prisma.AttachmentOmit<ExtArgs> | null;
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AttachmentInclude<ExtArgs> | null;
+  where?: Prisma.AttachmentWhereInput;
+  orderBy?: Prisma.AttachmentOrderByWithRelationInput | Prisma.AttachmentOrderByWithRelationInput[];
+  cursor?: Prisma.AttachmentWhereUniqueInput;
+  take?: number;
+  skip?: number;
+  distinct?: Prisma.AttachmentScalarFieldEnum | Prisma.AttachmentScalarFieldEnum[];
 };
 
 /**

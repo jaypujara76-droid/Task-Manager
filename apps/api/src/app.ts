@@ -8,6 +8,7 @@ import healthRouter from "./routes/health.routes.js";
 import taskRouter from "./routes/task.routes.js";
 import authRouter from "./routes/auth.routes.js";
 import adminRouter from "./routes/admin.routes.js";
+import attachmentRouter from "./routes/attachment.routes.js";
 
 import { logger } from "./middlewares/logger.middleware.js";
 import { errorHandler } from "./middlewares/error.middleware.js";
@@ -59,8 +60,10 @@ app.use("/api/v1/login", loginLimiter);
 app.use("/api/v1/admin", adminRouter);
 
 app.use("/api/v1", authRouter);
+app.use("/api/v1/tasks", attachmentRouter);
 app.use("/api/v1/tasks", taskRouter);
 
+app.use(errorHandler);
 app.use(errorHandler);
 
 export default app;

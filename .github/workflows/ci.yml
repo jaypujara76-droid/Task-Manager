@@ -23,7 +23,14 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
-
+      seaweedfs:
+        image: chrislusf/seaweedfs@sha256:99e4fa17c0e5e449e75faa67957a6216b4c342f9c5ab868474c25d5f028c3aef
+        env:
+          AWS_ACCESS_KEY_ID: task_manager_e2e
+          AWS_SECRET_ACCESS_KEY: local-e2e-storage-secret-only
+          S3_BUCKET: task-attachments-e2e
+        ports:
+          - 8334:8333
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/task_manager
       E2E_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/task_manager_e2e
@@ -81,10 +88,35 @@ jobs:
       - name: Install Playwright browsers
         run: pnpm --filter web exec playwright install --with-deps chromium
 
+      - name: Wait for SeaweedFS
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --silent --max-time 2 \
+              --output /dev/null http://127.0.0.1:8334/; then
+              echo "SeaweedFS is responding"
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "SeaweedFS failed to start"
+          exit 1
+
       - name: Run Playwright E2E tests
         run: pnpm --filter web test:e2e
         env:
           CI: true
+
+      - name: Upload Playwright test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Build API
         run: pnpm --filter @task-manager/api build

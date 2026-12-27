@@ -341,3 +341,241 @@ registry.registerPath({
     },
   },
 });
+// Attachment authentication scheme
+registry.registerComponent("securitySchemes", "CookieAuth", {
+  type: "apiKey",
+  in: "cookie",
+  name: "token",
+});
+
+// Attachment route parameters
+const attachmentTaskParamsSchema = z.object({
+  taskId: z.coerce.number().int().positive().max(2147483647),
+});
+
+const attachmentParamsSchema = attachmentTaskParamsSchema.extend({
+  attachmentId: z.uuid(),
+});
+
+// Upload initiation request
+const initiateAttachmentInputSchema = z.strictObject({
+  filename: z.string().min(1).max(255),
+  contentType: z.string().min(1).max(100),
+  size: z.number().int().positive(),
+});
+
+// Common attachment metadata
+const attachmentMetadataSchema = z.object({
+  id: z.uuid(),
+  taskId: z.number().int().positive(),
+  filename: z.string(),
+  contentType: z.enum(["application/pdf", "image/png", "image/jpeg", "image/webp"]),
+  size: z.number().int().positive(),
+  createdAt: z.iso.datetime(),
+});
+
+// Pending attachment response
+const pendingAttachmentSchema = attachmentMetadataSchema.extend({
+  status: z.literal("PENDING"),
+  expiresAt: z.iso.datetime(),
+});
+
+// Confirmed attachment response
+const readyAttachmentSchema = attachmentMetadataSchema.extend({
+  status: z.literal("READY"),
+  updatedAt: z.iso.datetime(),
+});
+
+// Attachment listing response
+const listedAttachmentSchema = readyAttachmentSchema.extend({
+  uploadedById: z.number().int().positive(),
+});
+
+// Upload URL response
+const initiateAttachmentResponseSchema = z.object({
+  attachment: pendingAttachmentSchema,
+  uploadUrl: z.url(),
+});
+
+// Download URL response
+const attachmentDownloadResponseSchema = z.object({
+  attachmentId: z.uuid(),
+  filename: z.string(),
+  downloadUrl: z.url(),
+  expiresIn: z.number().int().positive(),
+});
+
+// Responses containing sensitive or temporary information
+const noStoreResponseHeaders = {
+  "Cache-Control": {
+    description: "Prevents caching of the response",
+    schema: {
+      type: "string" as const,
+      enum: ["no-store"],
+    },
+  },
+};
+
+// Reusable attachment error responses
+function attachmentErrorResponse(description: string) {
+  return {
+    description,
+    content: {
+      "application/json": {
+        schema: errorResponseSchema,
+      },
+    },
+  };
+}
+registry.registerPath({
+  method: "post",
+  path: "/tasks/{taskId}/attachments/initiate",
+  tags: ["Attachments"],
+  summary: "Initiate an attachment upload",
+  description:
+    "Creates pending attachment metadata and generates a temporary presigned PUT URL. Upload the file directly to object storage using the declared Content-Type, then call the confirmation endpoint. Supported types are PDF, PNG, JPEG and WEBP. The default maximum file size is 5 MiB and the default URL validity is 300 seconds. Both limits are configurable.",
+  security: [{ CookieAuth: [] }],
+  request: {
+    params: attachmentTaskParamsSchema,
+    body: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: initiateAttachmentInputSchema,
+        },
+      },
+    },
+  },
+  responses: {
+    201: {
+      description: "Upload initiated successfully",
+      headers: noStoreResponseHeaders,
+      content: {
+        "application/json": {
+          schema: initiateAttachmentResponseSchema,
+        },
+      },
+    },
+    400: attachmentErrorResponse("Invalid task ID, filename, file type or file size"),
+    401: attachmentErrorResponse("Authentication required"),
+    404: attachmentErrorResponse("Task not found or inaccessible"),
+    503: attachmentErrorResponse("Object storage unavailable"),
+    500: attachmentErrorResponse("Internal server error"),
+  },
+});
+registry.registerPath({
+  method: "post",
+  path: "/tasks/{taskId}/attachments/{attachmentId}/confirm",
+  tags: ["Attachments"],
+  summary: "Confirm an uploaded attachment",
+  description:
+    "Verifies the uploaded object's size, MIME type and file signature before marking the attachment as READY. Regular users can confirm their own uploads, while administrators can confirm uploads for any accessible task. Repeated confirmation of an already confirmed attachment is supported.",
+  security: [{ CookieAuth: [] }],
+  request: {
+    params: attachmentParamsSchema,
+  },
+  responses: {
+    200: {
+      description: "Attachment confirmed successfully",
+      content: {
+        "application/json": {
+          schema: readyAttachmentSchema,
+        },
+      },
+    },
+    400: attachmentErrorResponse(
+      "Invalid parameters, missing uploaded object or invalid file content",
+    ),
+    401: attachmentErrorResponse("Authentication required"),
+    404: attachmentErrorResponse("Task or attachment not found or inaccessible"),
+    409: attachmentErrorResponse("Attachment confirmation conflict"),
+    410: attachmentErrorResponse("Pending upload has expired"),
+    503: attachmentErrorResponse("Object storage unavailable or verification failed"),
+    500: attachmentErrorResponse("Internal server error"),
+  },
+});
+registry.registerPath({
+  method: "get",
+  path: "/tasks/{taskId}/attachments",
+  tags: ["Attachments"],
+  summary: "List task attachments",
+  description:
+    "Returns confirmed READY attachments ordered by creation date, newest first. Task owners and administrators can access the list. Pending uploads are excluded.",
+  security: [{ CookieAuth: [] }],
+  request: {
+    params: attachmentTaskParamsSchema,
+  },
+  responses: {
+    200: {
+      description: "Attachments retrieved successfully",
+      headers: noStoreResponseHeaders,
+      content: {
+        "application/json": {
+          schema: z.array(listedAttachmentSchema),
+        },
+      },
+    },
+    400: attachmentErrorResponse("Invalid task ID"),
+    401: attachmentErrorResponse("Authentication required"),
+    404: attachmentErrorResponse("Task not found or inaccessible"),
+    500: attachmentErrorResponse("Internal server error"),
+  },
+});
+registry.registerPath({
+  method: "get",
+  path: "/tasks/{taskId}/attachments/{attachmentId}/download",
+  tags: ["Attachments"],
+  summary: "Generate an attachment download URL",
+  description:
+    "Generates a temporary presigned GET URL for a confirmed attachment. Only the task owner or an administrator can request the URL. The default validity period is 300 seconds. Treat the returned URL as a temporary access credential.",
+  security: [{ CookieAuth: [] }],
+  request: {
+    params: attachmentParamsSchema,
+  },
+  responses: {
+    200: {
+      description: "Download URL generated successfully",
+      headers: noStoreResponseHeaders,
+      content: {
+        "application/json": {
+          schema: attachmentDownloadResponseSchema,
+        },
+      },
+    },
+    400: attachmentErrorResponse("Invalid request parameters"),
+    401: attachmentErrorResponse("Authentication required"),
+    404: attachmentErrorResponse("Task or confirmed attachment not found or inaccessible"),
+    503: attachmentErrorResponse("Object storage unavailable"),
+    500: attachmentErrorResponse("Internal server error"),
+  },
+});
+registry.registerPath({
+  method: "delete",
+  path: "/tasks/{taskId}/attachments/{attachmentId}",
+  tags: ["Attachments"],
+  summary: "Delete a task attachment",
+  description:
+    "Deletes pending or confirmed attachment metadata in a database transaction, followed by best-effort storage cleanup. Task owners and administrators can delete attachments. Storage cleanup failures are logged.",
+  security: [{ CookieAuth: [] }],
+  request: {
+    params: attachmentParamsSchema,
+  },
+  responses: {
+    200: {
+      description: "Attachment deleted successfully",
+      content: {
+        "application/json": {
+          schema: z.object({
+            message: z.string(),
+          }),
+        },
+      },
+    },
+    400: attachmentErrorResponse("Invalid request parameters"),
+    401: attachmentErrorResponse("Authentication required"),
+    404: attachmentErrorResponse("Task or attachment not found or inaccessible"),
+    409: attachmentErrorResponse("Attachment deletion conflict"),
+    503: attachmentErrorResponse("Object storage unavailable"),
+    500: attachmentErrorResponse("Internal server error"),
+  },
+});

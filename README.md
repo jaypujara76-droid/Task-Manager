@@ -771,3 +771,187 @@ pnpm --filter @task-manager/api test
 ```
 
 Current API test results: 86 tests passing
+
+## File Attachments and Object Storage
+
+The Task Manager supports attaching files to tasks using S3-compatible object storage and presigned URLs.
+
+### Technologies
+
+- SeaweedFS — local S3-compatible object storage.
+- AWS SDK for JavaScript v3 — storage operations.
+- Presigned URLs — temporary authorized uploads and downloads.
+- PostgreSQL and Prisma — attachment metadata and task relationships.
+- Zod — request and response validation.
+- TanStack Query — attachment fetching, mutations and cache invalidation.
+- Playwright — end-to-end attachment testing.
+
+### Upload Workflow
+
+1. The user selects a file from the task attachment panel.
+2. The frontend validates the file type, filename and size.
+3. The API verifies authentication, task access and file metadata.
+4. The API creates a pending attachment record and generates a presigned upload URL.
+5. The browser uploads the file directly to object storage.
+6. The frontend requests upload confirmation.
+7. The API verifies object metadata and file signature.
+8. The verified object is copied to a permanent storage key.
+9. The attachment status changes from `PENDING` to `READY`.
+10. TanStack Query refreshes the attachment list.
+
+File contents are stored in object storage, while PostgreSQL stores attachment metadata.
+
+### Supported Files
+
+| File type | Extensions      |
+| --------- | --------------- |
+| PDF       | `.pdf`          |
+| PNG       | `.png`          |
+| JPEG      | `.jpg`, `.jpeg` |
+| WEBP      | `.webp`         |
+
+- Default maximum file size: 5 MiB.
+- Default presigned URL expiry: 300 seconds.
+- Multiple attachments per task are supported.
+
+### Environment Variables
+
+Configure the following variables in the root `.env` file for local development:
+
+```dotenv
+S3_ENDPOINT=http://127.0.0.1:8333
+S3_REGION=us-east-1
+S3_ACCESS_KEY_ID=task_manager_storage
+S3_SECRET_ACCESS_KEY=<your-local-storage-secret>
+S3_BUCKET=task-attachments
+UPLOAD_MAX_SIZE_BYTES=5242880
+UPLOAD_URL_TTL_SECONDS=300
+```
+
+Never commit actual storage credentials or production secrets.
+
+Storage configuration is optional for the API when all required S3 variables are absent. Attachment operations requiring storage are unavailable until storage is configured.
+
+### Local Storage Setup
+
+Start the development services:
+
+```bash
+docker compose up -d postgres redis seaweedfs
+```
+
+Verify storage connectivity:
+
+```bash
+pnpm --filter @task-manager/api exec tsx scripts/verify-storage.ts
+```
+
+Verify presigned upload and download operations:
+
+```bash
+pnpm --filter @task-manager/api exec tsx scripts/verify-presigned-upload.ts
+```
+
+Run these verification scripts against local development or isolated test storage only.
+
+Apply database migrations:
+
+```bash
+pnpm --filter @task-manager/api db:migrate:deploy
+```
+
+The current storage configuration supports running the API locally on the host. A fully containerized API requires additional storage endpoint configuration.
+
+### Attachment API Endpoints
+
+| Method | Endpoint                                                   | Description                       |
+| ------ | ---------------------------------------------------------- | --------------------------------- |
+| POST   | `/api/v1/tasks/:taskId/attachments/initiate`               | Initiate an upload                |
+| POST   | `/api/v1/tasks/:taskId/attachments/:attachmentId/confirm`  | Verify and confirm an upload      |
+| GET    | `/api/v1/tasks/:taskId/attachments`                        | List confirmed attachments        |
+| GET    | `/api/v1/tasks/:taskId/attachments/:attachmentId/download` | Generate a temporary download URL |
+| DELETE | `/api/v1/tasks/:taskId/attachments/:attachmentId`          | Delete an attachment              |
+
+All attachment endpoints require authentication and appropriate task access.
+
+### Security
+
+- Private object storage bucket.
+- Short-lived presigned URLs.
+- Task ownership and administrator authorization.
+- File size, MIME type and filename validation.
+- Server-side object metadata verification.
+- File signature validation.
+- Unique storage keys.
+- Pending and confirmed attachment states.
+- Storage credential and presigned URL log redaction.
+- Best-effort object cleanup when attachments or tasks are deleted.
+
+### Automated Testing
+
+Backend tests:
+
+```bash
+pnpm --filter @task-manager/api test
+```
+
+Frontend tests:
+
+```bash
+pnpm --filter web test
+```
+
+End-to-end testing uses isolated infrastructure:
+
+| Service        | Development      | E2E                  |
+| -------------- | ---------------- | -------------------- |
+| Frontend port  | 3000             | 3003                 |
+| API port       | 3001             | 3002                 |
+| Database       | task_manager     | task_manager_e2e     |
+| Storage port   | 8333             | 8334                 |
+| Storage bucket | task-attachments | task-attachments-e2e |
+
+Start the dedicated E2E storage container:
+
+```bash
+docker run -d --name task-manager-seaweedfs-e2e -p 127.0.0.1:8334:8333 -e AWS_ACCESS_KEY_ID=task_manager_e2e -e AWS_SECRET_ACCESS_KEY=local-e2e-storage-secret-only -e S3_BUCKET=task-attachments-e2e chrislusf/seaweedfs@sha256:99e4fa17c0e5e449e75faa67957a6216b4c342f9c5ab868474c25d5f028c3aef
+```
+
+Configure `E2E_DATABASE_URL` to point to the isolated local E2E database and apply migrations to that database before running Playwright.
+
+Run E2E tests:
+
+```bash
+pnpm --filter web test:e2e
+```
+
+Run tests with Chromium visible:
+
+```bash
+pnpm --filter web test:e2e --headed
+```
+
+Open Playwright UI:
+
+```bash
+pnpm --filter web test:e2e:ui
+```
+
+Attachment E2E scenarios include upload, persistence after refresh, download content verification, deletion, unsupported file rejection and oversized file rejection.
+
+### CI/CD Integration
+
+GitHub Actions is configured to start PostgreSQL and SeaweedFS services, apply database migrations, execute backend and frontend tests, run Playwright tests and upload test reports.
+
+### Known Limitations and Future Improvements
+
+- Automatic cleanup of expired pending uploads and orphaned objects.
+- Background retries for failed storage deletion.
+- Storage-level upload size enforcement.
+- Malware scanning and deeper file content validation.
+- Upload progress percentage.
+- Production object storage deployment.
+- Restricted production storage CORS configuration.
+- Dedicated E2E coverage for cross-user access and task deletion cleanup.
+
+File signature validation is not a replacement for malware scanning. Production storage deployment requires separate credentials, access policies and configuration.
