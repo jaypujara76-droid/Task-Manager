@@ -392,6 +392,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   User: "User",
   Task: "Task",
+  Attachment: "Attachment",
 } as const;
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
@@ -411,7 +412,7 @@ export type TypeMap<
     omit: GlobalOmitOptions;
   };
   meta: {
-    modelProps: "user" | "task";
+    modelProps: "user" | "task" | "attachment";
     txIsolationLevel: TransactionIsolationLevel;
   };
   model: {
@@ -563,6 +564,80 @@ export type TypeMap<
         };
       };
     };
+    Attachment: {
+      payload: Prisma.$AttachmentPayload<ExtArgs>;
+      fields: Prisma.AttachmentFieldRefs;
+      operations: {
+        findUnique: {
+          args: Prisma.AttachmentFindUniqueArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttachmentPayload> | null;
+        };
+        findUniqueOrThrow: {
+          args: Prisma.AttachmentFindUniqueOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttachmentPayload>;
+        };
+        findFirst: {
+          args: Prisma.AttachmentFindFirstArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttachmentPayload> | null;
+        };
+        findFirstOrThrow: {
+          args: Prisma.AttachmentFindFirstOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttachmentPayload>;
+        };
+        findMany: {
+          args: Prisma.AttachmentFindManyArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttachmentPayload>[];
+        };
+        create: {
+          args: Prisma.AttachmentCreateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttachmentPayload>;
+        };
+        createMany: {
+          args: Prisma.AttachmentCreateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        createManyAndReturn: {
+          args: Prisma.AttachmentCreateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttachmentPayload>[];
+        };
+        delete: {
+          args: Prisma.AttachmentDeleteArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttachmentPayload>;
+        };
+        update: {
+          args: Prisma.AttachmentUpdateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttachmentPayload>;
+        };
+        deleteMany: {
+          args: Prisma.AttachmentDeleteManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateMany: {
+          args: Prisma.AttachmentUpdateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateManyAndReturn: {
+          args: Prisma.AttachmentUpdateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttachmentPayload>[];
+        };
+        upsert: {
+          args: Prisma.AttachmentUpsertArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttachmentPayload>;
+        };
+        aggregate: {
+          args: Prisma.AttachmentAggregateArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAttachment>;
+        };
+        groupBy: {
+          args: Prisma.AttachmentGroupByArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.AttachmentGroupByOutputType>[];
+        };
+        count: {
+          args: Prisma.AttachmentCountArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.AttachmentCountAggregateOutputType> | number;
+        };
+      };
+    };
   };
 } & {
   other: {
@@ -625,6 +700,24 @@ export const TaskScalarFieldEnum = {
 
 export type TaskScalarFieldEnum = (typeof TaskScalarFieldEnum)[keyof typeof TaskScalarFieldEnum];
 
+export const AttachmentScalarFieldEnum = {
+  id: "id",
+  taskId: "taskId",
+  uploadedById: "uploadedById",
+  filename: "filename",
+  contentType: "contentType",
+  size: "size",
+  storageKey: "storageKey",
+  pendingKey: "pendingKey",
+  status: "status",
+  expiresAt: "expiresAt",
+  createdAt: "createdAt",
+  updatedAt: "updatedAt",
+} as const;
+
+export type AttachmentScalarFieldEnum =
+  (typeof AttachmentScalarFieldEnum)[keyof typeof AttachmentScalarFieldEnum];
+
 export const SortOrder = {
   asc: "asc",
   desc: "desc",
@@ -684,6 +777,22 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
  * Reference to a field of type 'Boolean'
  */
 export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, "Boolean">;
+
+/**
+ * Reference to a field of type 'AttachmentStatus'
+ */
+export type EnumAttachmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
+  $PrismaModel,
+  "AttachmentStatus"
+>;
+
+/**
+ * Reference to a field of type 'AttachmentStatus[]'
+ */
+export type ListEnumAttachmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
+  $PrismaModel,
+  "AttachmentStatus[]"
+>;
 
 /**
  * Reference to a field of type 'Float'
@@ -854,6 +963,7 @@ export type PrismaClientOptions =
 export type GlobalOmitConfig = {
   user?: Prisma.UserOmit;
   task?: Prisma.TaskOmit;
+  attachment?: Prisma.AttachmentOmit;
 };
 
 /* Types for Logging */

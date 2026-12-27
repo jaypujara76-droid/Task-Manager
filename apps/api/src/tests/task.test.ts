@@ -26,8 +26,8 @@ vi.mock("../lib/prisma.js", () => ({
 
 process.env.NODE_ENV ??= "test";
 process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/task_manager_test";
-process.env.JWT_SECRET ??= "test-secret";
-const testJwtSecret = process.env.JWT_SECRET ?? "test-secret";
+process.env.JWT_SECRET = "task-manager-vitest-secret-only-2026";
+const testJwtSecret = process.env.JWT_SECRET;
 
 const app = (await import("../app.js")).default;
 const userToken = jwt.sign({ userId: 1, username: "jay", role: "user" }, testJwtSecret);

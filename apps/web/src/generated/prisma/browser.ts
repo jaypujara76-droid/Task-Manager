@@ -26,3 +26,8 @@ export type User = Prisma.UserModel;
  *
  */
 export type Task = Prisma.TaskModel;
+/**
+ * Model Attachment
+ *
+ */
+export type Attachment = Prisma.AttachmentModel;

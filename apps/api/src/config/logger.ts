@@ -45,6 +45,27 @@ export const loggerOptions: pino.LoggerOptions = {
       "*.refreshToken",
       "REDIS_URL",
       "*.REDIS_URL",
+      // Object storage credentials
+      "S3_ACCESS_KEY_ID",
+      "S3_SECRET_ACCESS_KEY",
+      "*.S3_ACCESS_KEY_ID",
+      "*.S3_SECRET_ACCESS_KEY",
+
+      "AWS_ACCESS_KEY_ID",
+      "AWS_SECRET_ACCESS_KEY",
+      "*.AWS_ACCESS_KEY_ID",
+      "*.AWS_SECRET_ACCESS_KEY",
+
+      "accessKeyId",
+      "secretAccessKey",
+      "*.accessKeyId",
+      "*.secretAccessKey",
+
+      // Presigned URLs contain temporary authorization.
+      "uploadUrl",
+      "downloadUrl",
+      "*.uploadUrl",
+      "*.downloadUrl",
     ],
 
     censor: "[REDACTED]",

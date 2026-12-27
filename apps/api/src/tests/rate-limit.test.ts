@@ -4,7 +4,7 @@ import request from "supertest";
 // Set environment variables before importing the application
 process.env.NODE_ENV ??= "test";
 process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/task_manager_test";
-process.env.JWT_SECRET ??= "test-secret";
+process.env.JWT_SECRET = "task-manager-vitest-secret-only-2026";
 
 const app = (await import("../app.js")).default;
 

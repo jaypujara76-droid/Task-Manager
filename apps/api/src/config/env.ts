@@ -28,6 +28,48 @@ const envSchema = z
       z.number().int().min(1).max(3600),
     ),
 
+    // S3-compatible object storage configuration
+    S3_ENDPOINT: z
+      .string()
+      .url()
+      .refine((value) => {
+        try {
+          const url = new URL(value);
+
+          return (
+            (url.protocol === "http:" || url.protocol === "https:") &&
+            !url.username &&
+            !url.password &&
+            !url.search &&
+            !url.hash
+          );
+        } catch {
+          return false;
+        }
+      }, "S3_ENDPOINT must be a valid HTTP or HTTPS storage endpoint")
+      .optional()
+      .or(z.literal("")),
+
+    S3_REGION: z.string().min(1).default("us-east-1"),
+
+    S3_ACCESS_KEY_ID: z.string().optional(),
+
+    S3_SECRET_ACCESS_KEY: z.string().optional(),
+
+    S3_BUCKET: z.string().optional(),
+
+    // Maximum accepted file size (default: 5 MiB)
+    UPLOAD_MAX_SIZE_BYTES: z.preprocess(
+      (value) => (value === undefined || value === "" ? 5242880 : Number(value)),
+      z.number().int().min(1).max(52428800),
+    ),
+
+    // Presigned URL expiration (default: 5 minutes)
+    UPLOAD_URL_TTL_SECONDS: z.preprocess(
+      (value) => (value === undefined || value === "" ? 300 : Number(value)),
+      z.number().int().min(1).max(3600),
+    ),
+
     PORT: z.preprocess(
       (value) => (value === undefined || value === "" ? 3001 : Number(value)),
       z.number().int().min(1).max(65535),
