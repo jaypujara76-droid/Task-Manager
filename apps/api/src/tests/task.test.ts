@@ -175,6 +175,7 @@ describe("Task API Cursor Pagination", () => {
       description: "React basics",
       completed: false,
       ownerId: 1,
+      dueAt: null,
     });
   });
 

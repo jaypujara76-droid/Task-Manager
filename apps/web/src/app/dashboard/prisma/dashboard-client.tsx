@@ -9,12 +9,16 @@ import EditTaskForm from "@/components/tasks/edit-task-form";
 import TaskForm from "@/components/tasks/task-form";
 import { TaskAttachments } from "@/components/tasks/task-attachments";
 import { attachmentKeys } from "@/hooks/use-attachments";
+
+import TaskDueDate from "@/components/tasks/task-due-date";
+
 type Task = {
   id: number;
   title: string;
   description: string;
   completed: boolean;
   ownerId: number;
+  dueAt?: string | null | undefined;
 };
 
 type User = {
@@ -420,6 +424,7 @@ export default function DashboardPage({ user }: { user: User }) {
                           >
                             {task.completed ? "Completed" : "Pending"}
                           </span>
+                          <TaskDueDate dueAt={task.dueAt ?? null} completed={task.completed} />
                         </div>
                       </div>
 

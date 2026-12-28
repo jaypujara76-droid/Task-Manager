@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
-
+import TaskDueDateInput from "./task-due-date-input";
 import { updateTaskAction } from "@/app/dashboard/actions";
 import { initialActionState } from "@/app/dashboard/task-action-state";
 
@@ -14,6 +14,7 @@ type EditTaskFormProps = {
     title: string;
     description: string;
     completed: boolean;
+    dueAt?: string | null | undefined;
   };
   onSuccess: () => void;
   onCancel: () => void;
@@ -35,7 +36,10 @@ export default function EditTaskForm({
     }
 
     const message =
-      state.errors.form?.[0] ?? state.errors.title?.[0] ?? state.errors.description?.[0];
+      state.errors.form?.[0] ??
+      state.errors.title?.[0] ??
+      state.errors.description?.[0] ??
+      state.errors.dueAt?.[0];
 
     if (message) {
       toast.error(message);
@@ -82,7 +86,11 @@ export default function EditTaskForm({
       </div>
 
       {state.errors.form && <p className="text-sm text-red-600">{state.errors.form[0]}</p>}
-
+      <TaskDueDateInput
+        id={`edit-due-date-${taskId}`}
+        initialValue={initialValues.dueAt ?? null}
+        error={state.errors.dueAt?.[0]}
+      />
       <div className="flex gap-3">
         <SubmitButton isPending={isPending} />
 

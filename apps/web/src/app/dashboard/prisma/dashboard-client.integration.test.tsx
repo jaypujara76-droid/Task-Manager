@@ -127,7 +127,12 @@ describe("DashboardPage integration tests", () => {
       throw new Error("Mock tasks are missing.");
     }
 
-    let updatedTask = { ...firstMockTask };
+    const originalDueAt = "2026-12-29T12:00:45.123Z";
+
+    let updatedTask = {
+      ...firstMockTask,
+      dueAt: originalDueAt,
+    };
 
     // Store the PUT request body for verification
     let updateRequestBody: unknown;
@@ -192,6 +197,12 @@ describe("DashboardPage integration tests", () => {
     });
 
     // Verify that MSW updated the task
-    expect(updatedTask.completed).toBe(true);
+    expect(updatedTask.dueAt).toBe(originalDueAt);
+
+    expect(updateRequestBody).not.toHaveProperty("dueAt");
+
+    await waitFor(() => {
+      expect(screen.getByText(/^Due:/)).toHaveAttribute("datetime", originalDueAt);
+    });
   });
 });

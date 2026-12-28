@@ -15,7 +15,19 @@ import type { ActionState } from "./task-action-state";
 const updateTaskSchema = replaceTaskInputSchema.extend({
   taskId: z.coerce.number().int().positive(),
 });
+function readDueAt(formData: FormData) {
+  const value = formData.get("dueAt");
 
+  if (value === null) {
+    return undefined;
+  }
+
+  if (value === "") {
+    return null;
+  }
+
+  return value;
+}
 // Helper to forward the authentication cookie to Express.
 async function getAuthCookie() {
   const cookieStore = await cookies();
@@ -33,8 +45,11 @@ const createTask = safeAction(
   createTaskInputSchema,
 
   (formData: FormData) => ({
+    taskId: formData.get("taskId"),
     title: String(formData.get("title") ?? ""),
     description: String(formData.get("description") ?? ""),
+    completed: formData.get("completed") === "true",
+    dueAt: readDueAt(formData),
   }),
 
   async (data: z.infer<typeof createTaskInputSchema>) => {

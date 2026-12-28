@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import userEvent from "@testing-library/user-event";
 
@@ -137,5 +137,68 @@ describe("TaskForm", () => {
     expect(mocks.invalidateQueries).toHaveBeenCalledWith({
       queryKey: ["tasks"],
     });
+  });
+  it("submits the selected deadline in UTC", async () => {
+    const user = userEvent.setup();
+
+    mockedCreateTaskAction.mockResolvedValue({
+      ok: true,
+      errors: {},
+    });
+
+    render(<TaskForm />);
+
+    await user.type(
+      screen.getByRole("textbox", {
+        name: /task title/i,
+      }),
+      "Task with deadline",
+    );
+
+    const localValue = "2026-12-29T17:30";
+
+    fireEvent.change(screen.getByLabelText(/due date and time/i), {
+      target: { value: localValue },
+    });
+
+    await user.click(screen.getByRole("button", { name: /add task/i }));
+
+    await waitFor(() => {
+      expect(mockedCreateTaskAction).toHaveBeenCalled();
+    });
+
+    const call = mockedCreateTaskAction.mock.lastCall;
+
+    expect(call?.[1].get("dueAt")).toBe(new Date(localValue).toISOString());
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(/due date and time/i)).toHaveValue("");
+    });
+  });
+
+  it("displays deadline validation errors", async () => {
+    const user = userEvent.setup();
+
+    mockedCreateTaskAction.mockResolvedValue({
+      ok: false,
+      errors: {
+        dueAt: ["Invalid due date"],
+      },
+    });
+
+    render(<TaskForm />);
+
+    await user.type(
+      screen.getByRole("textbox", {
+        name: /task title/i,
+      }),
+      "Test deadline validation",
+    );
+
+    await user.click(screen.getByRole("button", { name: /add task/i }));
+
+    expect(await screen.findByText("Invalid due date")).toBeInTheDocument();
+
+    expect(mocks.toastError).toHaveBeenCalledWith("Invalid due date");
   });
 });

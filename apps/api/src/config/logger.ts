@@ -66,6 +66,13 @@ export const loggerOptions: pino.LoggerOptions = {
       "downloadUrl",
       "*.uploadUrl",
       "*.downloadUrl",
+
+      "SMTP_USER",
+      "SMTP_PASSWORD",
+      "*.SMTP_USER",
+      "*.SMTP_PASSWORD",
+      "previewUrl",
+      "*.previewUrl",
     ],
 
     censor: "[REDACTED]",

@@ -5,14 +5,9 @@ services:
     restart: unless-stopped
 
     environment:
-      NODE_ENV: production
-      PORT: 3001
-      DATABASE_URL: postgresql://${POSTGRES_USER:-task_manager}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-task_manager}
-      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
-      CORS_ORIGINS: http://localhost:3000
-      REDIS_URL: redis://redis:6379
-      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-60}
-
+      POSTGRES_USER: ${POSTGRES_USER:-task_manager}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-task_manager}
     ports:
       - "5433:5432"
 
@@ -36,8 +31,20 @@ services:
     container_name: task-manager-redis
     restart: unless-stopped
 
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --maxmemory-policy
+      - noeviction
+
     ports:
       - "127.0.0.1:6379:6379"
+
+    volumes:
+      - redis_data:/data
 
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -48,7 +55,6 @@ services:
 
     networks:
       - task-manager-network
-
   seaweedfs:
     image: chrislusf/seaweedfs@sha256:99e4fa17c0e5e449e75faa67957a6216b4c342f9c5ab868474c25d5f028c3aef
     container_name: task-manager-seaweedfs
@@ -103,9 +109,11 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3001
-      DATABASE_URL: postgresql://${POSTGRES_USER:-task_manager}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-task_manager}
+      DATABASE_URL: ${DOCKER_DATABASE_URL:?DOCKER_DATABASE_URL is required}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       CORS_ORIGINS: http://localhost:3000
+      REDIS_URL: redis://redis:6379
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-60}
 
     ports:
       - "3001:3001"
@@ -130,6 +138,47 @@ services:
     networks:
       - task-manager-network
 
+  worker:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+
+    container_name: task-manager-worker
+    restart: unless-stopped
+    init: true
+
+    command: ["node", "apps/api/dist/worker.js"]
+
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${DOCKER_DATABASE_URL:?DOCKER_DATABASE_URL is required}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+
+      REDIS_URL: redis://redis:6379
+
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+
+      TASK_REMINDERS_ENABLED: ${TASK_REMINDERS_ENABLED:-false}
+      TASK_REMINDER_MINUTES: ${TASK_REMINDER_MINUTES:-30}
+      TASK_REMINDER_INTERVAL_MS: ${TASK_REMINDER_INTERVAL_MS:-60000}
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+    stop_grace_period: 60s
+
+    networks:
+      - task-manager-network
   web:
     build:
       context: .
@@ -158,6 +207,7 @@ services:
 volumes:
   postgres_data:
   seaweedfs_data:
+  redis_data:
 
 networks:
   task-manager-network:

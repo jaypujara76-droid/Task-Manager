@@ -86,6 +86,8 @@ export const TaskScalarFieldEnum = {
   description: "description",
   completed: "completed",
   userId: "userId",
+  dueAt: "dueAt",
+  reminderSentAt: "reminderSentAt",
   createdAt: "createdAt",
   updatedAt: "updatedAt",
 } as const;
