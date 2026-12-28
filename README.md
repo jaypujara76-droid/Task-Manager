@@ -1397,3 +1397,65 @@ not dashboard rendering latency benchmarks.
 - Analytics represent a server-rendered snapshot and can be refreshed.
 - Production streaming behaviour has not yet been independently verified.
 - Comparative rendering latency benchmarks have not been recorded.
+
+## Advanced Next.js Caching and Routing
+
+### Parallel and Intercepting Routes
+
+Task titles on the dashboard link to:
+
+`/dashboard/prisma/tasks/[taskId]`
+
+- Client-side navigation opens task details in an intercepted modal.
+- The dashboard remains mounted behind the modal.
+- Direct navigation and browser refresh render a standalone details page.
+- The modal supports a Close button, Escape, and browser history.
+- Shared task detail components are reused by both routes.
+
+### Task Detail Security
+
+- Task details are fetched through the authenticated Express API.
+- The API enforces task ownership and administrator permissions.
+- Authentication cookies are forwarded by the server-side loader.
+- Private task detail requests use `cache: "no-store"`.
+- React `cache()` provides request-scoped memoization.
+
+### Next.js Cache Demonstration
+
+Open `/dashboard/cache-demo` to explore Cache Components.
+
+The demonstration uses:
+
+- `use cache` for reusable server-side content.
+- `cacheLife("minutes")` to configure cache lifetime.
+- `cacheTag()` to associate cached data with a tag.
+- `revalidateTag(tag, "max")` for stale-while-revalidate.
+- `updateTag()` for immediate cache expiration.
+
+The cached content contains only non-sensitive application information.
+Shared cache invalidation is restricted to administrators.
+
+### Caching Layers
+
+| Layer                    | Responsibility               |
+| ------------------------ | ---------------------------- |
+| Next.js Router Cache     | Client-side route navigation |
+| React cache              | Request-scoped memoization   |
+| Next.js Cache Components | Reusable server-side content |
+| TanStack Query           | Client-side task data        |
+| Redis                    | Backend task summary caching |
+| PostgreSQL               | Persistent application data  |
+
+### Testing
+
+Run the dedicated routing tests:
+
+    pnpm --filter web exec playwright test e2e/task-details.spec.ts --workers=1
+
+The tests cover modal navigation, closing the modal, Escape,
+browser history, standalone rendering after refresh, and
+unauthenticated access protection.
+
+Manual routing checks passed. All six routing tests passed across
+separate test runs. A clean full-suite run and production-mode cache
+verification are required for final validation.
