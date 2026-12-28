@@ -579,3 +579,39 @@ registry.registerPath({
     500: attachmentErrorResponse("Internal server error"),
   },
 });
+registry.registerPath({
+  method: "get",
+  path: "/events/tasks",
+  tags: ["Realtime"],
+  summary: "Subscribe to realtime task events",
+  description:
+    "Establishes an authenticated Server-Sent Events stream. " +
+    "Normal users receive their own task events, while administrators " +
+    "receive events for all users. The stream sends heartbeat comments " +
+    "and supports automatic reconnection.",
+  security: [{ CookieAuth: [] }],
+  responses: {
+    200: {
+      description: "Realtime SSE connection established",
+      content: {
+        "text/event-stream": {
+          schema: {
+            type: "string",
+            example:
+              'event: connected\ndata: {"connected":true}\n\n' +
+              'event: task.created\ndata: {"taskId":42}\n\n',
+          },
+        },
+      },
+    },
+    401: {
+      description: "Invalid, missing or expired authentication token",
+    },
+    429: {
+      description: "Too many realtime connections",
+    },
+    500: {
+      description: "Internal server error",
+    },
+  },
+});

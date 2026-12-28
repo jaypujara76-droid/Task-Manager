@@ -6,6 +6,7 @@ import {
   taskQuerySchema,
 } from "@task-manager/shared";
 
+import { publishTaskEvent } from "../services/task-events.service.js";
 import { validateBody } from "../middlewares/validate.middleware.js";
 import { NotFoundError } from "../errors/NotFoundError.js";
 import { authenticate } from "../middlewares/authenticate.middleware.js";
@@ -170,7 +171,7 @@ router.get(
       description: task.description ?? "",
       completed: task.completed,
       ownerId: task.userId,
-      dueAt: task.dueAt?.toString() ?? null,
+      dueAt: task.dueAt?.toISOString() ?? null,
     };
 
     res.status(200).json(response);
@@ -196,6 +197,11 @@ router.post(
 
     await invalidateTaskSummary(newTask.userId);
 
+    await publishTaskEvent({
+      type: "task.created",
+      taskId: newTask.id,
+      ownerId: newTask.userId,
+    });
     const response = {
       id: newTask.id,
       title: newTask.title,
@@ -302,6 +308,11 @@ router.put(
     // Invalidate the task owner's cached summary.
     await invalidateTaskSummary(updatedTask.userId);
 
+    await publishTaskEvent({
+      type: "task.updated",
+      taskId: updatedTask.id,
+      ownerId: updatedTask.userId,
+    });
     const response = {
       id: updatedTask.id,
       title: updatedTask.title,
@@ -411,6 +422,12 @@ router.delete(
 
     // Invalidate the deleted task owner's cache.
     await invalidateTaskSummary(deletedTask.userId);
+
+    await publishTaskEvent({
+      type: "task.deleted",
+      taskId: id,
+      ownerId: deletedTask.userId,
+    });
 
     // Clean up storage only after the transaction commits.
     await cleanupTaskAttachments(deletedTask.attachments);
