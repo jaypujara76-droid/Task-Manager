@@ -17,12 +17,12 @@ const { logger } = await import("./config/logger.js");
 
 // Import Redis connection function.
 const { connectRedis } = await import("./config/redis.js");
-
+const { connectTaskEvents } = await import("./services/task-events.service.js");
 const { default: app } = await import("./app.js");
 
 // Initialize Redis without blocking server startup.
 void connectRedis();
-
+void connectTaskEvents();
 app.listen(env.PORT, () => {
   logger.info(
     {

@@ -10,6 +10,7 @@ import TaskForm from "@/components/tasks/task-form";
 import { TaskAttachments } from "@/components/tasks/task-attachments";
 import { attachmentKeys } from "@/hooks/use-attachments";
 
+import { useTaskEvents } from "@/hooks/use-task-events";
 import TaskDueDate from "@/components/tasks/task-due-date";
 
 type Task = {
@@ -47,8 +48,8 @@ export default function DashboardPage({ user }: { user: User }) {
   const router = useRouter();
   const queryClient = useQueryClient();
 
+  const realtimeStatus = useTaskEvents();
   const [, setError] = useState("");
-
   const [currentPage, setCurrentPage] = useState(1);
   const [cursorHistory, setCursorHistory] = useState<(string | undefined)[]>([undefined]);
   const [editingTaskId, setEditingTaskId] = useState<number | null>(null);
@@ -271,6 +272,35 @@ export default function DashboardPage({ user }: { user: User }) {
             <p className="mt-1 text-sm text-slate-500">
               Welcome, {user.username} ({user.role})
             </p>
+            <div role="status" aria-live="polite" className="mt-2 flex items-center gap-2 text-sm">
+              <span
+                className={`h-2.5 w-2.5 rounded-full ${
+                  realtimeStatus === "connected"
+                    ? "bg-green-500"
+                    : realtimeStatus === "disconnected"
+                      ? "bg-red-500"
+                      : "animate-pulse bg-amber-500"
+                }`}
+              />
+
+              <span
+                className={
+                  realtimeStatus === "connected"
+                    ? "text-green-700"
+                    : realtimeStatus === "disconnected"
+                      ? "text-red-700"
+                      : "text-amber-700"
+                }
+              >
+                {realtimeStatus === "connected"
+                  ? "Live updates connected"
+                  : realtimeStatus === "reconnecting"
+                    ? "Reconnecting live updates..."
+                    : realtimeStatus === "disconnected"
+                      ? "Live updates disconnected"
+                      : "Connecting live updates..."}
+              </span>
+            </div>
           </div>
 
           <button
@@ -384,6 +414,7 @@ export default function DashboardPage({ user }: { user: User }) {
                         title: task.title,
                         description: task.description ?? "",
                         completed: task.completed,
+                        dueAt: task.dueAt ?? null,
                       }}
                       onSuccess={handleEditSuccess}
                       onCancel={cancelEditing}

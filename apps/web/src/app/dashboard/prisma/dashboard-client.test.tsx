@@ -46,6 +46,10 @@ vi.mock("@/lib/auth-api", () => ({
   logout: vi.fn(),
 }));
 
+vi.mock("@/hooks/use-task-events", () => ({
+  useTaskEvents: () => "connected",
+}));
+
 // Mock child components
 vi.mock("@/components/tasks/task-form", () => ({
   default: () => <div>Create Task Form</div>,

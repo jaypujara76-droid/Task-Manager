@@ -1083,3 +1083,123 @@ pnpm --filter web test
 - The frontend due-soon indicator uses a fixed 30-minute window.
 - The current scheduler is designed for small workloads.
 - Production deployment requires persistent Redis, production SMTP credentials and a continuously running worker.
+
+## Realtime Task Updates (Server-Sent Events)
+
+The Task Manager supports realtime task synchronization using Server-Sent Events (SSE) and Redis Pub/Sub.
+
+### Architecture
+
+```text
+Task CRUD operation
+        |
+        v
+    Express API
+        |
+        +----> Local SSE clients
+        |
+        v
+    Redis Pub/Sub
+        |
+        v
+Other API instances
+        |
+        v
+    SSE clients
+        |
+        v
+TanStack Query invalidation
+        |
+        v
+Updated dashboard
+```
+
+### SSE Endpoint
+
+`GET /api/v1/events/tasks`
+
+The endpoint establishes a persistent HTTP connection and sends task events to authenticated clients.
+
+Authentication uses the existing HTTP-only JWT cookie.
+
+### Supported Events
+
+| Event          | Description                  |
+| -------------- | ---------------------------- |
+| `connected`    | SSE connection established   |
+| `task.created` | A new task was created       |
+| `task.updated` | An existing task was updated |
+| `task.deleted` | A task was deleted           |
+
+Task events contain the task ID. The frontend invalidates the relevant TanStack Query cache and fetches updated task data.
+
+### Authentication and Security
+
+- JWT authentication is required before establishing the stream.
+- Normal users receive only their own task events.
+- Administrators can receive events for all users.
+- Connections are limited to 10 per user and 1,000 per API instance.
+- Connections expire after a maximum of 60 seconds or when the JWT expires, whichever occurs first.
+- Disconnected clients and their timers are cleaned up.
+- Slow or failed connections are terminated to prevent excessive buffering.
+
+### Reconnection
+
+The server sends heartbeat comments every 15 seconds and specifies a reconnection interval of 3 seconds.
+
+The browser automatically attempts to reconnect after recoverable connection interruptions.
+
+When a connection is established or re-established, the frontend invalidates task queries to recover potentially missed updates.
+
+### Redis Pub/Sub
+
+Redis distributes task events between API instances through the channel:
+
+`task-manager:events:tasks`
+
+Each API instance maintains a dedicated Redis subscriber.
+
+An instance identifier prevents events from being delivered twice by the originating API instance.
+
+When Redis is unavailable, local SSE broadcasting continues to work. Cross-instance delivery is temporarily unavailable.
+
+### Environment Configuration
+
+```env
+REDIS_URL=redis://127.0.0.1:6379
+```
+
+Redis is optional for single-instance realtime operation.
+
+### Local Testing
+
+1. Start PostgreSQL and Redis.
+2. Start the Express API and Next.js frontend.
+3. Log in to the Task Manager.
+4. Open the dashboard in two browser tabs.
+5. Verify that both tabs display "Live updates connected".
+6. Create, edit, complete or delete a task in one tab.
+7. Verify that the other tab updates without a manual page refresh.
+
+### Automated Testing
+
+Realtime test coverage includes:
+
+- SSE client registration and removal.
+- Owner and administrator event isolation.
+- Connection limits and event formatting.
+- Authentication and streaming response headers.
+- Redis publishing and subscription behavior.
+- Duplicate event prevention.
+- Redis failure handling.
+- Frontend EventSource lifecycle.
+- Query invalidation and reconnection.
+
+### Limitations
+
+- Redis Pub/Sub provides best-effort delivery rather than durable event storage.
+- Missed events are not replayed; reconnecting clients refetch task data.
+- Connection limits are maintained independently by each API instance.
+- Existing authenticated streams may remain active until their connection timeout after a user's role changes or the user logs out.
+- Production streaming behavior depends on hosting platform and reverse proxy support.
+- Cross-instance network delivery and production SSE behavior require separate deployment verification.

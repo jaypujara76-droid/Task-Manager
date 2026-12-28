@@ -28,6 +28,9 @@ vi.mock("@/components/tasks/task-form", () => ({
 vi.mock("@/components/tasks/edit-task-form", () => ({
   default: () => <div>Edit Task Form</div>,
 }));
+vi.mock("@/hooks/use-task-events", () => ({
+  useTaskEvents: () => "connected",
+}));
 
 const mockUser = {
   id: 1,
