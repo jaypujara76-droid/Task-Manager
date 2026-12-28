@@ -1,6 +1,6 @@
-"use client";
-
-import { useCallback, useState, useOptimistic, useTransition } from "react";
+﻿"use client";
+import type { ReactNode } from "react";
+import { useCallback, useState, useOptimistic, useTransition, useDeferredValue } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { logout as logoutUser } from "@/lib/auth-api";
@@ -48,7 +48,7 @@ function optimisticTaskReducer(tasks: Task[], action: OptimisticTaskAction): Tas
       return tasks;
   }
 }
-export default function DashboardPage({ user }: { user: User }) {
+export default function DashboardPage({ user, analytics }: { user: User; analytics?: ReactNode }) {
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -59,6 +59,10 @@ export default function DashboardPage({ user }: { user: User }) {
   const [editingTaskId, setEditingTaskId] = useState<number | null>(null);
 
   const [search, setSearch] = useState("");
+
+  const deferredSearch = useDeferredValue(search);
+
+  const isSearchPending = search !== deferredSearch;
   const [filter, setFilter] = useState<"all" | "pending" | "completed">("all");
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
 
@@ -131,7 +135,7 @@ export default function DashboardPage({ user }: { user: User }) {
 
   const filteredTasks = tasks
     .filter((task) => {
-      const searchText = search.toLowerCase().trim();
+      const searchText = deferredSearch.toLowerCase().trim();
 
       const matchesSearch =
         task.title.toLowerCase().includes(searchText) ||
@@ -222,40 +226,6 @@ export default function DashboardPage({ user }: { user: User }) {
     setEditingTaskId(null);
   }, [queryClient]);
 
-  if (loading) {
-    return (
-      <main className="min-h-screen bg-slate-50 px-3 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
-        <div className="mx-auto max-w-5xl space-y-8">
-          {/* Dashboard heading skeleton */}
-          <div className="animate-pulse space-y-3">
-            <div className="h-4 w-32 rounded bg-slate-200" />
-            <div className="h-8 w-48 rounded bg-slate-200" />
-            <div className="h-4 w-72 rounded bg-slate-200" />
-          </div>
-
-          {/* Summary cards skeleton */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {Array.from({ length: 3 }).map((_, index) => (
-              <div
-                key={index}
-                className="animate-pulse rounded-xl border border-slate-200 bg-white p-5"
-              >
-                <div className="h-4 w-24 rounded bg-slate-200" />
-                <div className="mt-3 h-8 w-16 rounded bg-slate-200" />
-              </div>
-            ))}
-          </div>
-
-          {/* Task list skeleton */}
-          <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
-            <div className="mb-5 h-6 w-32 animate-pulse rounded bg-slate-200" />
-            <TaskSkeleton />
-          </section>
-        </div>
-      </main>
-    );
-  }
-
   return (
     <main className="min-h-screen bg-slate-50 px-3 py-6 text-slate-900 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
       <div className="mx-auto max-w-5xl">
@@ -319,13 +289,26 @@ export default function DashboardPage({ user }: { user: User }) {
         {/* Task Summary Cards */}
         <section
           aria-label="Task summary"
+          aria-busy={loading}
           className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4"
         >
-          <SummaryCard label="Total tasks" value={totalTasks} />
-
-          <SummaryCard label="Completed" value={completedCount} />
-
-          <SummaryCard label="Remaining" value={remainingCount} />
+          {loading ? (
+            Array.from({ length: 3 }).map((_, index) => (
+              <div
+                key={index}
+                className="motion-safe:animate-pulse rounded-xl border border-slate-200 bg-white p-5"
+              >
+                <div className="h-4 w-24 rounded bg-slate-200" />
+                <div className="mt-3 h-8 w-16 rounded bg-slate-200" />
+              </div>
+            ))
+          ) : (
+            <>
+              <SummaryCard label="Total tasks" value={totalTasks} />
+              <SummaryCard label="Completed" value={completedCount} />
+              <SummaryCard label="Remaining" value={remainingCount} />
+            </>
+          )}
         </section>
 
         {/* Error Message */}
@@ -346,6 +329,8 @@ export default function DashboardPage({ user }: { user: User }) {
             </button>
           </div>
         )}
+        {analytics && <div className="mb-8">{analytics}</div>}
+
         <DashboardTabs.Root defaultValue="tasks">
           <DashboardTabs.List aria-label="Dashboard sections">
             <DashboardTabs.Trigger value="tasks">Your tasks</DashboardTabs.Trigger>
@@ -402,9 +387,16 @@ export default function DashboardPage({ user }: { user: User }) {
                   <option value="oldest">Oldest first</option>
                 </select>
               </div>
-
+              <p role="status" className="min-h-5 text-xs text-slate-600">
+                {isSearchPending ? "Updating search results..." : ""}
+              </p>
               {/* Empty State or Filtered Tasks */}
-              {filteredTasks.length === 0 ? (
+              {loading ? (
+                <div role="status" aria-label="Loading tasks">
+                  <span className="sr-only">Loading tasks. Please wait.</span>
+                  <TaskSkeleton />
+                </div>
+              ) : filteredTasks.length === 0 ? (
                 <div className="py-10 text-center">
                   <p className="text-lg font-medium text-slate-700">
                     {tasks.length === 0 ? "No tasks yet" : "No matching tasks"}
@@ -417,7 +409,12 @@ export default function DashboardPage({ user }: { user: User }) {
                   </p>
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div
+                  aria-busy={isSearchPending}
+                  className={`space-y-3 transition-opacity ${
+                    isSearchPending ? "opacity-60" : "opacity-100"
+                  }`}
+                >
                   {filteredTasks.map((task) => (
                     <article
                       key={task.id}

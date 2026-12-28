@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+﻿import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import DashboardPage from "./dashboard-client";
@@ -91,8 +91,14 @@ describe("DashboardPage", () => {
     // Check that the loading skeleton is displayed
     expect(document.querySelector(".animate-pulse")).toBeInTheDocument();
 
-    // Dashboard content should not be displayed yet
-    expect(screen.queryByText("User Dashboard")).not.toBeInTheDocument();
+    // The dashboard shell should remain visible while tasks are loading.
+    expect(screen.getByRole("heading", { name: "User Dashboard" })).toBeInTheDocument();
+
+    expect(screen.getByRole("tablist", { name: "Dashboard sections" })).toBeInTheDocument();
+
+    expect(screen.getByRole("status", { name: "Loading tasks" })).toBeInTheDocument();
+
+    expect(screen.queryByText("No tasks yet")).not.toBeInTheDocument();
   });
 });
 
