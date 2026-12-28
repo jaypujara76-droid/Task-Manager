@@ -1338,3 +1338,62 @@ React Compiler does not replace list virtualization.
 - Fixed-height virtualization assumes a row height of 72 pixels.
 - Keyboard focus across unmounted rows requires further accessibility testing.
 - DOM reduction does not directly represent rendering speed improvement.
+
+## Concurrent React and Dashboard Streaming
+
+The dashboard uses advanced React and Next.js rendering patterns
+to improve responsiveness and separate independent loading states.
+
+### Implemented Features
+
+- React Suspense for asynchronous server-rendered task analytics.
+- Route-level loading.tsx for dashboard loading feedback.
+- Independent loading skeletons for task summaries and task lists.
+- useTransition for analytics refresh and optimistic task updates.
+- useDeferredValue for responsive task searching.
+- Authenticated server-side analytics requests with no-store caching.
+- Accessible loading announcements and progress indicators.
+- Analytics error fallback with a refresh action.
+
+### Streaming Architecture
+
+The authenticated dashboard shell renders independently of the
+task query and analytics request. Slow analytics are streamed
+through a dedicated Suspense boundary.
+
+### Development Streaming Demonstration
+
+Optional Next.js development environment variables:
+
+- DASHBOARD_STREAMING_DEMO=true
+- DASHBOARD_STREAMING_DELAY_MS=3000
+
+Playwright uses an artificial delay of 8000 milliseconds to
+verify independent dashboard rendering.
+
+The artificial delay is disabled in production.
+
+### E2E Verification
+
+All three dedicated streaming tests passed:
+
+| Test                                             | Result | Duration |
+| ------------------------------------------------ | ------ | -------- |
+| Dashboard renders before slow analytics finishes | Passed | 22.9s    |
+| Valid analytics for a new user                   | Passed | 14.7s    |
+| Refresh preserves selected tab                   | Passed | 24.2s    |
+
+Total suite duration: approximately 1.5 minutes.
+
+The streaming test verifies that the dashboard tabs remain
+interactive while the analytics section is loading.
+
+These durations represent complete E2E test execution,
+not dashboard rendering latency benchmarks.
+
+### Limitations
+
+- Authentication must complete before the authenticated shell renders.
+- Analytics represent a server-rendered snapshot and can be refreshed.
+- Production streaming behaviour has not yet been independently verified.
+- Comparative rendering latency benchmarks have not been recorded.

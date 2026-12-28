@@ -1,4 +1,4 @@
-import { defineConfig, devices } from "@playwright/test";
+﻿import { defineConfig, devices } from "@playwright/test";
 import dotenv from "dotenv";
 import { dirname, resolve } from "path";
 import { fileURLToPath } from "url";
@@ -92,6 +92,8 @@ export default defineConfig({
         PORT: "3003",
         NEXT_PUBLIC_API_URL: apiUrl,
         API_INTERNAL_URL: apiUrl,
+        DASHBOARD_STREAMING_DEMO: "true",
+        DASHBOARD_STREAMING_DELAY_MS: "8000",
         DATABASE_URL: databaseUrl,
       },
     },
