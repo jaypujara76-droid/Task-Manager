@@ -20,9 +20,14 @@ const app = express();
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 10,
+
+  // Only allow the configurable limit in development.
+  // Production and API unit tests retain the existing protection.
+  limit: env.NODE_ENV === "development" ? env.LOGIN_RATE_LIMIT : 10,
+
   standardHeaders: "draft-8",
   legacyHeaders: false,
+
   message: {
     success: false,
     message: "Too many login attempts. Please try again later.",

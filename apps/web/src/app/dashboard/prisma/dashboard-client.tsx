@@ -9,6 +9,8 @@ import EditTaskForm from "@/components/tasks/edit-task-form";
 import TaskForm from "@/components/tasks/task-form";
 import { TaskAttachments } from "@/components/tasks/task-attachments";
 import { attachmentKeys } from "@/hooks/use-attachments";
+import { createTabs } from "@/components/ui/tabs";
+import { Text } from "@/components/ui/text";
 
 import { useTaskEvents } from "@/hooks/use-task-events";
 import TaskDueDate from "@/components/tasks/task-due-date";
@@ -32,7 +34,9 @@ type OptimisticTaskAction = {
   type: "toggle";
   id: number;
 };
+type DashboardTab = "tasks" | "create";
 
+const DashboardTabs = createTabs<DashboardTab>();
 function optimisticTaskReducer(tasks: Task[], action: OptimisticTaskAction): Task[] {
   switch (action.type) {
     case "toggle":
@@ -269,9 +273,9 @@ export default function DashboardPage({ user }: { user: User }) {
                 ? "Manage and monitor tasks across the platform."
                 : "Manage and track your tasks in one place."}
             </p>
-            <p className="mt-1 text-sm text-slate-500">
+            <Text as="p" variant="muted" className="mt-1">
               Welcome, {user.username} ({user.role})
-            </p>
+            </Text>
             <div role="status" aria-live="polite" className="mt-2 flex items-center gap-2 text-sm">
               <span
                 className={`h-2.5 w-2.5 rounded-full ${
@@ -342,171 +346,186 @@ export default function DashboardPage({ user }: { user: User }) {
             </button>
           </div>
         )}
+        <DashboardTabs.Root defaultValue="tasks">
+          <DashboardTabs.List aria-label="Dashboard sections">
+            <DashboardTabs.Trigger value="tasks">Your tasks</DashboardTabs.Trigger>
 
-        {/* Create Task Form */}
-        <section className="mb-8 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-          <h2 className="mb-4 text-lg font-semibold">Create a task</h2>
-          <TaskForm />
-        </section>
+            <DashboardTabs.Trigger value="create">Create a task</DashboardTabs.Trigger>
+          </DashboardTabs.List>
+          {/* Create Task Form */}
+          <DashboardTabs.Panel value="create">
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+              <div className="mb-6 border-b border-slate-200 pb-5">
+                <Text as="h2" variant="heading" className="mb-1">
+                  Create a new task
+                </Text>
 
-        {/* Task List */}
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-          <h2 className="mb-5 text-lg font-semibold">Your tasks</h2>
+                <Text variant="muted">Organize your work and stay on track.</Text>
+              </div>
 
-          {/* Search, Filter and Sort */}
-          <div className="flex w-full shrink-0 gap-2 sm:w-auto sm:self-center">
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search tasks..."
-              aria-label="Search tasks"
-              className="w-full rounded-lg border border-slate-300 px-4 py-2 outline-none focus:border-indigo-500"
-            />
+              <TaskForm />
+            </section>
+          </DashboardTabs.Panel>
 
-            <select
-              value={filter}
-              onChange={(event) => setFilter(event.target.value as typeof filter)}
-              aria-label="Filter tasks"
-              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2 outline-none focus:border-indigo-500"
-            >
-              <option value="all">All tasks</option>
-              <option value="pending">Pending tasks</option>
-              <option value="completed">Completed tasks</option>
-            </select>
+          {/* Task List */}
+          <DashboardTabs.Panel value="tasks">
+            <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+              {/* Search, Filter and Sort */}
+              <div className="flex w-full shrink-0 gap-2 sm:w-auto sm:self-center">
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Search tasks..."
+                  aria-label="Search tasks"
+                  className="w-full rounded-lg border border-slate-300 px-4 py-2 outline-none focus:border-indigo-500"
+                />
 
-            <select
-              value={sortOrder}
-              onChange={(event) => setSortOrder(event.target.value as typeof sortOrder)}
-              aria-label="Sort tasks"
-              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2 outline-none focus:border-indigo-500"
-            >
-              <option value="newest">Newest first</option>
-              <option value="oldest">Oldest first</option>
-            </select>
-          </div>
-
-          {/* Empty State or Filtered Tasks */}
-          {filteredTasks.length === 0 ? (
-            <div className="py-10 text-center">
-              <p className="text-lg font-medium text-slate-700">
-                {tasks.length === 0 ? "No tasks yet" : "No matching tasks"}
-              </p>
-
-              <p className="mt-2 text-sm text-slate-500">
-                {tasks.length === 0
-                  ? "Create your first task to get started."
-                  : "Try changing your search or filter."}
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {filteredTasks.map((task) => (
-                <article
-                  key={task.id}
-                  className="rounded-lg border border-slate-200 p-4 transition hover:border-indigo-200 hover:shadow-sm"
+                <select
+                  value={filter}
+                  onChange={(event) => setFilter(event.target.value as typeof filter)}
+                  aria-label="Filter tasks"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2 outline-none focus:border-indigo-500"
                 >
-                  {/* Edit Form */}
-                  {editingTaskId === task.id ? (
-                    <EditTaskForm
-                      taskId={task.id}
-                      initialValues={{
-                        title: task.title,
-                        description: task.description ?? "",
-                        completed: task.completed,
-                        dueAt: task.dueAt ?? null,
-                      }}
-                      onSuccess={handleEditSuccess}
-                      onCancel={cancelEditing}
-                    />
-                  ) : (
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="flex min-w-0 items-start gap-3">
-                        <input
-                          type="checkbox"
-                          checked={task.completed}
-                          onChange={() => handleToggleTask(task)}
-                          disabled={isTogglePending}
-                          aria-label={`Mark ${task.title} as ${
-                            task.completed ? "incomplete" : "complete"
-                          }`}
-                          className="mt-1 h-4 w-4 accent-indigo-600"
+                  <option value="all">All tasks</option>
+                  <option value="pending">Pending tasks</option>
+                  <option value="completed">Completed tasks</option>
+                </select>
+
+                <select
+                  value={sortOrder}
+                  onChange={(event) => setSortOrder(event.target.value as typeof sortOrder)}
+                  aria-label="Sort tasks"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2 outline-none focus:border-indigo-500"
+                >
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                </select>
+              </div>
+
+              {/* Empty State or Filtered Tasks */}
+              {filteredTasks.length === 0 ? (
+                <div className="py-10 text-center">
+                  <p className="text-lg font-medium text-slate-700">
+                    {tasks.length === 0 ? "No tasks yet" : "No matching tasks"}
+                  </p>
+
+                  <p className="mt-2 text-sm text-slate-500">
+                    {tasks.length === 0
+                      ? "Create your first task to get started."
+                      : "Try changing your search or filter."}
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {filteredTasks.map((task) => (
+                    <article
+                      key={task.id}
+                      className="rounded-lg border border-slate-200 p-4 transition hover:border-indigo-200 hover:shadow-sm"
+                    >
+                      {/* Edit Form */}
+                      {editingTaskId === task.id ? (
+                        <EditTaskForm
+                          taskId={task.id}
+                          initialValues={{
+                            title: task.title,
+                            description: task.description ?? "",
+                            completed: task.completed,
+                            dueAt: task.dueAt ?? null,
+                          }}
+                          onSuccess={handleEditSuccess}
+                          onCancel={cancelEditing}
                         />
+                      ) : (
+                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                          <div className="flex min-w-0 items-start gap-3">
+                            <input
+                              type="checkbox"
+                              checked={task.completed}
+                              onChange={() => handleToggleTask(task)}
+                              disabled={isTogglePending}
+                              aria-label={`Mark ${task.title} as ${
+                                task.completed ? "incomplete" : "complete"
+                              }`}
+                              className="mt-1 h-4 w-4 accent-indigo-600"
+                            />
 
-                        <div className="min-w-0">
-                          <h3
-                            className={`break-words font-semibold ${
-                              task.completed ? "text-slate-400 line-through" : "text-slate-800"
-                            }`}
-                          >
-                            {task.title}
-                          </h3>
+                            <div className="min-w-0">
+                              <h3
+                                className={`break-words font-semibold ${
+                                  task.completed ? "text-slate-400 line-through" : "text-slate-800"
+                                }`}
+                              >
+                                {task.title}
+                              </h3>
 
-                          <p className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-500">
-                            {task.description || "No description"}
-                          </p>
+                              <p className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-500">
+                                {task.description || "No description"}
+                              </p>
 
-                          <span
-                            className={`mt-2 inline-block rounded-full px-3 py-1 text-xs font-medium ${
-                              task.completed
-                                ? "bg-green-50 text-green-700"
-                                : "bg-amber-50 text-amber-700"
-                            }`}
-                          >
-                            {task.completed ? "Completed" : "Pending"}
-                          </span>
-                          <TaskDueDate dueAt={task.dueAt ?? null} completed={task.completed} />
+                              <span
+                                className={`mt-2 inline-block rounded-full px-3 py-1 text-xs font-medium ${
+                                  task.completed
+                                    ? "bg-green-50 text-green-700"
+                                    : "bg-amber-50 text-amber-700"
+                                }`}
+                              >
+                                {task.completed ? "Completed" : "Pending"}
+                              </span>
+                              <TaskDueDate dueAt={task.dueAt ?? null} completed={task.completed} />
+                            </div>
+                          </div>
+
+                          {/* Edit and Delete Buttons */}
+                          <div className="flex shrink-0 gap-2 self-start sm:self-center">
+                            <button
+                              type="button"
+                              onClick={() => setEditingTaskId(task.id)}
+                              className="rounded-lg border border-indigo-200 px-3 py-2 text-sm text-indigo-600 hover:bg-indigo-50"
+                            >
+                              Edit
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => setTaskToDelete(task.id)}
+                              className="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-600 hover:bg-red-50"
+                            >
+                              Delete
+                            </button>
+                          </div>
                         </div>
-                      </div>
+                      )}
+                      <TaskAttachments taskId={task.id} />
+                    </article>
+                  ))}
+                </div>
+              )}
+              {/* Pagination Controls */}
+              <div className="mt-6 flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={handlePreviousPage}
+                  disabled={currentPage === 1 || loadingMore}
+                  className="rounded-lg border border-slate-300 px-5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  &lt; Previous
+                </button>
 
-                      {/* Edit and Delete Buttons */}
-                      <div className="flex shrink-0 gap-2 self-start sm:self-center">
-                        <button
-                          type="button"
-                          onClick={() => setEditingTaskId(task.id)}
-                          className="rounded-lg border border-indigo-200 px-3 py-2 text-sm text-indigo-600 hover:bg-indigo-50"
-                        >
-                          Edit
-                        </button>
+                <span className="text-sm font-medium text-slate-600">Page {currentPage}</span>
 
-                        <button
-                          type="button"
-                          onClick={() => setTaskToDelete(task.id)}
-                          className="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-600 hover:bg-red-50"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                  <TaskAttachments taskId={task.id} />
-                </article>
-              ))}
-            </div>
-          )}
-          {/* Pagination Controls */}
-          <div className="mt-6 flex items-center justify-between">
-            <button
-              type="button"
-              onClick={handlePreviousPage}
-              disabled={currentPage === 1 || loadingMore}
-              className="rounded-lg border border-slate-300 px-5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              &lt; Previous
-            </button>
-
-            <span className="text-sm font-medium text-slate-600">Page {currentPage}</span>
-
-            <button
-              type="button"
-              onClick={handleNextPage}
-              disabled={nextCursor === null || loadingMore}
-              className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              {loadingMore ? "Loading..." : "Next >"}
-            </button>
-          </div>
-        </section>
+                <button
+                  type="button"
+                  onClick={handleNextPage}
+                  disabled={nextCursor === null || loadingMore}
+                  className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  {loadingMore ? "Loading..." : "Next >"}
+                </button>
+              </div>
+            </section>
+          </DashboardTabs.Panel>
+        </DashboardTabs.Root>
       </div>
 
       {taskToDelete !== null && (

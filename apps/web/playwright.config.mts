@@ -65,6 +65,7 @@ export default defineConfig({
         CORS_ORIGINS: webUrl,
         DATABASE_URL: databaseUrl,
         JWT_SECRET: "playwright-local-e2e-test-secret-only-2026",
+        LOGIN_RATE_LIMIT: "100",
 
         SENTRY_DSN: "",
         REDIS_URL: "",

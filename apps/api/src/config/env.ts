@@ -31,6 +31,8 @@ const envSchema = z
     TASK_REMINDER_MINUTES: z.coerce.number().int().min(1).max(1440).default(30),
 
     TASK_REMINDER_INTERVAL_MS: z.coerce.number().int().min(10000).max(3600000).default(60000),
+
+    LOGIN_RATE_LIMIT: z.coerce.number().int().min(1).max(1000).default(10),
     // Optional Redis connection URL
     REDIS_URL: z
       .string()
