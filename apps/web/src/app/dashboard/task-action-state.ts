@@ -4,6 +4,7 @@ export type ActionState = {
     title?: string[];
     description?: string[];
     form?: string[];
+    dueAt?: string[];
   };
 };
 

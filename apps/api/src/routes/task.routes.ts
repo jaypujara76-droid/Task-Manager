@@ -120,6 +120,7 @@ router.get(
       description: task.description ?? "",
       completed: task.completed,
       ownerId: task.userId,
+      dueAt: task.dueAt?.toISOString() ?? null,
     }));
 
     // Generate the next cursor
@@ -169,6 +170,7 @@ router.get(
       description: task.description ?? "",
       completed: task.completed,
       ownerId: task.userId,
+      dueAt: task.dueAt?.toString() ?? null,
     };
 
     res.status(200).json(response);
@@ -186,10 +188,13 @@ router.post(
         title: req.body.title,
         description: req.body.description,
         completed: false,
-
         userId: currentUser.userId,
+
+        dueAt: req.body.dueAt ? new Date(req.body.dueAt) : null,
       },
     });
+
+    await invalidateTaskSummary(newTask.userId);
 
     const response = {
       id: newTask.id,
@@ -197,12 +202,12 @@ router.post(
       description: newTask.description ?? "",
       completed: newTask.completed,
       ownerId: newTask.userId,
+      dueAt: newTask.dueAt?.toISOString() ?? null,
     };
 
     res.status(201).json(response);
   }),
 );
-
 router.put(
   "/:id",
   validateBody(replaceTaskInputSchema),
@@ -210,40 +215,92 @@ router.put(
     const id = Number(req.params.id);
     const currentUser = req.user!;
 
-    const result = await prisma.task.updateMany({
-      where:
-        currentUser.role === "admin"
-          ? {
-              id,
-            }
-          : {
-              id,
-              userId: currentUser.userId,
-            },
-
-      data: {
-        title: req.body.title,
-        description: req.body.description,
-        completed: req.body.completed,
-      },
-    });
-
-    if (result.count === 0) {
-      throw new NotFoundError("Task not found");
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      throw new BadRequestError("Invalid task ID.");
     }
 
-    const updatedTask = await prisma.task.findFirst({
-      where:
-        currentUser.role === "admin"
-          ? { id }
-          : {
-              id,
-              userId: currentUser.userId,
+    const where =
+      currentUser.role === "admin"
+        ? { id }
+        : {
+            id,
+            userId: currentUser.userId,
+          };
+
+    const updatedTask = await prisma
+      .$transaction(
+        async (tx) => {
+          // Retrieve the existing task.
+          const existingTask = await tx.task.findFirst({
+            where,
+          });
+
+          if (!existingTask) {
+            throw new NotFoundError("Task not found");
+          }
+
+          // Preserve the deadline when dueAt is omitted.
+          const dueAt =
+            req.body.dueAt === undefined
+              ? existingTask.dueAt
+              : req.body.dueAt === null
+                ? null
+                : new Date(req.body.dueAt);
+
+          // Compare timestamps rather than Date objects.
+          const dueDateChanged = existingTask.dueAt?.getTime() !== dueAt?.getTime();
+
+          // Update the task and reset reminder tracking
+          // only when the deadline changes.
+          const result = await tx.task.updateMany({
+            where,
+
+            data: {
+              title: req.body.title,
+              description: req.body.description,
+              completed: req.body.completed,
+              dueAt,
+
+              ...(dueDateChanged && {
+                reminderSentAt: null,
+              }),
             },
-    });
-    if (!updatedTask) {
-      throw new NotFoundError("Task not found");
-    }
+          });
+
+          if (result.count === 0) {
+            throw new NotFoundError("Task not found");
+          }
+
+          const task = await tx.task.findFirst({
+            where,
+          });
+
+          if (!task) {
+            throw new NotFoundError("Task not found");
+          }
+
+          return task;
+        },
+
+        {
+          isolationLevel: "Serializable",
+        },
+      )
+      .catch((error: unknown) => {
+        if (
+          typeof error === "object" &&
+          error !== null &&
+          "code" in error &&
+          error.code === "P2034"
+        ) {
+          throw new AppError("Task changed during update. Please retry.", 409);
+        }
+
+        throw error;
+      });
+
+    // Invalidate the task owner's cached summary.
+    await invalidateTaskSummary(updatedTask.userId);
 
     const response = {
       id: updatedTask.id,
@@ -251,6 +308,7 @@ router.put(
       description: updatedTask.description ?? "",
       completed: updatedTask.completed,
       ownerId: updatedTask.userId,
+      dueAt: updatedTask.dueAt?.toISOString() ?? null,
     };
 
     res.status(200).json(response);

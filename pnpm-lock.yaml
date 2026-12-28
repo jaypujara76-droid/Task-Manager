@@ -58,6 +58,9 @@ importers:
       bcrypt:
         specifier: ^6.0.0
         version: 6.0.0
+      bullmq:
+        specifier: ^6.9.3
+        version: 6.9.3(ioredis@6.2.0)(pg@8.23.1)
       cookie-parser:
         specifier: ^1.4.7
         version: 1.4.7
@@ -82,6 +85,9 @@ importers:
       jsonwebtoken:
         specifier: ^9.0.3
         version: 9.0.3
+      nodemailer:
+        specifier: ^11.4.1
+        version: 11.4.1
       pg:
         specifier: ^8.23.0
         version: 8.23.1
@@ -113,6 +119,9 @@ importers:
       "@types/jsonwebtoken":
         specifier: ^9.0.10
         version: 9.0.10
+      "@types/nodemailer":
+        specifier: ^8.0.2
+        version: 8.0.2
       "@types/pg":
         specifier: ^8.23.1
         version: 8.23.1
@@ -1405,6 +1414,54 @@ packages:
         integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==,
       }
 
+  "@msgpackr-extract/msgpackr-extract-darwin-arm64@3.0.7":
+    resolution:
+      {
+        integrity: sha512-2zPHLn+MuGJ6GP/5jDrwa9Jy0CI+D3Ibpvopf5SFfmc1G9gdofR4uB7YrJAAp4vodn/7iDOciyv8bgkRPLw7cA==,
+      }
+    cpu: [arm64]
+    os: [darwin]
+
+  "@msgpackr-extract/msgpackr-extract-darwin-x64@3.0.7":
+    resolution:
+      {
+        integrity: sha512-of1miwFfEdgs5nythewsEoocfpbjzUf8PC996YDe3kAyv0ZJiMJs5NXlYhE6IdjxfNEPqUXj/BYBnpD8kRdfeQ==,
+      }
+    cpu: [x64]
+    os: [darwin]
+
+  "@msgpackr-extract/msgpackr-extract-linux-arm64@3.0.7":
+    resolution:
+      {
+        integrity: sha512-jcRydYARTW0gX5idJhxV7m3KkRUD7KtZLYFF1ZY18HrPqpGY0TCqPUTJCwka2kVfVOwfKs3ZmlPSmQb4S6xj7w==,
+      }
+    cpu: [arm64]
+    os: [linux]
+
+  "@msgpackr-extract/msgpackr-extract-linux-arm@3.0.7":
+    resolution:
+      {
+        integrity: sha512-aDPbiEkFHs3H68705JKxJ15IT41wFdvDhba1pL8ygfdoshboL5dsXtiu76/CqhLWYneE+9hwBE+0abqNOiQ4Bw==,
+      }
+    cpu: [arm]
+    os: [linux]
+
+  "@msgpackr-extract/msgpackr-extract-linux-x64@3.0.7":
+    resolution:
+      {
+        integrity: sha512-A9xOmARctmUvHrBj5GGzGAigsZFnqE4kld5oprX3PyPbkVALV4jwBc17gPZrhSOvnXQc81hE9K7S2hDUCgialA==,
+      }
+    cpu: [x64]
+    os: [linux]
+
+  "@msgpackr-extract/msgpackr-extract-win32-x64@3.0.7":
+    resolution:
+      {
+        integrity: sha512-PRBiOqK4mcR0rvm6nybO7pSOYRR2Zza0+43UK2IvbVGelzMqZViiZJmOWGuWOX678QKESO6YrHx36z43nSS6iQ==,
+      }
+    cpu: [x64]
+    os: [win32]
+
   "@mswjs/interceptors@0.41.9":
     resolution:
       {
@@ -2676,6 +2733,12 @@ packages:
         integrity: sha512-uMzsv9stDdofIZBx4UGh4Z9ZgXnGC9seRDscilBcTHAeOFk67MZg/k9bWVfO+bk4qZmG+l52hRnLwUiH2LnJTg==,
       }
 
+  "@types/nodemailer@8.0.2":
+    resolution:
+      {
+        integrity: sha512-c7M5ox8p0nEOfbJ2E9Qcmt8/QCu/VzsiAhzBiZbvky2PhKZDHpKB3sQHBM5MEZNkCfBOaS6S9//AGPRTNB7IaA==,
+      }
+
   "@types/pg@8.23.1":
     resolution:
       {
@@ -3453,6 +3516,27 @@ packages:
         integrity: sha512-zRpUiDwd/xk6ADqPMATG8vc9VPrkck7T07OIx0gnjmJAnHnTVXNQG3vfvWNuiZIkwu9KrKdA1iJKfsfTVxE6NA==,
       }
 
+  bullmq@6.9.3:
+    resolution:
+      {
+        integrity: sha512-QSe+NThkI9LxFArUq68UQ81SkklQv7AMbuKIJjetUYHZDO3FEkjQutwvZ3fKkj8ybv03N4TxUBFV12hObINY9A==,
+      }
+    engines: { node: ">=14.18.0" }
+    peerDependencies:
+      bullmq-otel: ">=2.0.0"
+      ioredis: ">=5.0.0"
+      pg: ">=8.0.0"
+      redis: ">=5.0.0"
+    peerDependenciesMeta:
+      bullmq-otel:
+        optional: true
+      ioredis:
+        optional: true
+      pg:
+        optional: true
+      redis:
+        optional: true
+
   bytes@3.1.2:
     resolution:
       {
@@ -3668,6 +3752,13 @@ packages:
         integrity: sha512-tJtZBBHA6vjIAaF6EnIaq6laBBP9aq/Y3ouVJjEfoHbRBcHBAHYcMh/w8LDrk2PvIMMq8gmopa5D4V8RmbrxGw==,
       }
     engines: { node: ">= 0.10" }
+
+  cron-parser@5.11.0:
+    resolution:
+      {
+        integrity: sha512-xdyeE3iQWwgRPaS3DJfVD/ZJ5doAdR6xZ8nSXxwWhfupKAUJ32kJKSYGycYl7BWNWoZUXsXKnizs/GcR2DkHyA==,
+      }
+    engines: { node: ">=18" }
 
   cross-spawn@7.0.6:
     resolution:
@@ -5730,6 +5821,13 @@ packages:
       }
     engines: { bun: ">=1.0.0", deno: ">=1.30.0", node: ">=8.0.0" }
 
+  luxon@3.7.2:
+    resolution:
+      {
+        integrity: sha512-vtEhXh/gNjI9Yg1u4jX/0YVPMvxzHuGgCm6tC5kZyb08yjGWGnqAjGJvcXbqQR2P3MyMEFnRbpcdFS6PBcLqew==,
+      }
+    engines: { node: ">=12" }
+
   lz-string@1.5.0:
     resolution:
       {
@@ -5880,6 +5978,19 @@ packages:
         integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==,
       }
 
+  msgpackr-extract@3.0.7:
+    resolution:
+      {
+        integrity: sha512-/dOQboWnkR1cjm88XyH/cGSivECGgyQu3814+bNUAq5wACQC8Ya/CViB9WApvWJ5Hya/JJQQmUeBFOZj8MLjGA==,
+      }
+    hasBin: true
+
+  msgpackr@2.1.4:
+    resolution:
+      {
+        integrity: sha512-TvP18sX5U3MXoHHSUZen/FagaNTEJObyb8OlnJcNbqN6Ux/oCwYJrHhCOzi31bItyW/Efz1IDnRDKQ23j4ZuvA==,
+      }
+
   msw@2.15.0:
     resolution:
       {
@@ -5967,6 +6078,13 @@ packages:
       sass:
         optional: true
 
+  node-abort-controller@3.1.1:
+    resolution:
+      {
+        integrity: sha512-AGK2yQKIjRuqnc6VkX2Xj5d+QW8xZ87pa1UK6yA6ouUyuxfHuMP6umE5QK7UmTeOAymo+Zx1Fxiuw9rVx8taHQ==,
+      }
+    deprecated: This package is no longer needed on supported Node.js versions. Node.js 16+ includes AbortController and AbortSignal as built-in globals. All Node.js versions requiring this polyfill are end-of-life. Use the built-in globals instead.
+
   node-addon-api@8.9.2:
     resolution:
       {
@@ -5981,6 +6099,13 @@ packages:
       }
     engines: { node: ">= 0.4" }
 
+  node-gyp-build-optional-packages@5.2.2:
+    resolution:
+      {
+        integrity: sha512-s+w+rBWnpTMwSFbaE0UXsRlg7hU4FjekKU4eyAih5T8nJuNZT1nNsskXpxmeqSK9UzkBl6UgRlnKc8hz8IEqOw==,
+      }
+    hasBin: true
+
   node-gyp-build@4.8.4:
     resolution:
       {
@@ -5994,6 +6119,13 @@ packages:
         integrity: sha512-5qr2okC4ItAI0hG5SaV0HoYMpnM/Y6+Oqr7AmPYy/2uEoGvS+GbSKLeRxSS1uAdu59yz0ouzcuXievSgg///WA==,
       }
     engines: { node: ">=18" }
+
+  nodemailer@11.4.1:
+    resolution:
+      {
+        integrity: sha512-Vfj6SpGMgdMBoWm9YD3Z90aNNc8Aln5fUYFeaBebKzcAsgTJ1oBqqW/QqtQOHVbBlyMkl+6W/1ms2B7tz7K+zg==,
+      }
+    engines: { node: ">=20.0.0" }
 
   nwsapi@2.2.28:
     resolution:
@@ -6799,6 +6931,14 @@ packages:
     engines: { node: ">=10" }
     hasBin: true
 
+  semver@7.8.6:
+    resolution:
+      {
+        integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==,
+      }
+    engines: { node: ">=10" }
+    hasBin: true
+
   send@1.2.1:
     resolution:
       {
@@ -7325,6 +7465,12 @@ packages:
     resolution:
       {
         integrity: sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==,
+      }
+
+  tslib@2.9.1:
+    resolution:
+      {
+        integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==,
       }
 
   tsx@4.23.15:
@@ -8501,6 +8647,24 @@ snapshots:
       "@jridgewell/resolve-uri": 3.1.2
       "@jridgewell/sourcemap-codec": 1.6.0
 
+  "@msgpackr-extract/msgpackr-extract-darwin-arm64@3.0.7":
+    optional: true
+
+  "@msgpackr-extract/msgpackr-extract-darwin-x64@3.0.7":
+    optional: true
+
+  "@msgpackr-extract/msgpackr-extract-linux-arm64@3.0.7":
+    optional: true
+
+  "@msgpackr-extract/msgpackr-extract-linux-arm@3.0.7":
+    optional: true
+
+  "@msgpackr-extract/msgpackr-extract-linux-x64@3.0.7":
+    optional: true
+
+  "@msgpackr-extract/msgpackr-extract-win32-x64@3.0.7":
+    optional: true
+
   "@mswjs/interceptors@0.41.9":
     dependencies:
       "@open-draft/deferred-promise": 2.2.0
@@ -9169,6 +9333,10 @@ snapshots:
       undici-types: 8.9.0
     optional: true
 
+  "@types/nodemailer@8.0.2":
+    dependencies:
+      "@types/node": 20.19.43
+
   "@types/pg@8.23.1":
     dependencies:
       "@types/node": 20.19.43
@@ -9801,6 +9969,17 @@ snapshots:
 
   buffer-equal-constant-time@1.0.1: {}
 
+  bullmq@6.9.3(ioredis@6.2.0)(pg@8.23.1):
+    dependencies:
+      cron-parser: 5.11.0
+      msgpackr: 2.1.4
+      node-abort-controller: 3.1.1
+      semver: 7.8.6
+      tslib: 2.9.1
+    optionalDependencies:
+      ioredis: 6.2.0
+      pg: 8.23.1
+
   bytes@3.1.2: {}
 
   c12@3.3.4(magicast@0.5.5):
@@ -9909,6 +10088,10 @@ snapshots:
     dependencies:
       object-assign: 4.1.1
       vary: 1.1.2
+
+  cron-parser@5.11.0:
+    dependencies:
+      luxon: 3.7.2
 
   cross-spawn@7.0.6:
     dependencies:
@@ -11278,6 +11461,8 @@ snapshots:
 
   lru.min@1.1.5: {}
 
+  luxon@3.7.2: {}
+
   lz-string@1.5.0: {}
 
   magic-string@0.30.21:
@@ -11343,6 +11528,22 @@ snapshots:
   minipass@7.1.3: {}
 
   ms@2.1.3: {}
+
+  msgpackr-extract@3.0.7:
+    dependencies:
+      node-gyp-build-optional-packages: 5.2.2
+    optionalDependencies:
+      "@msgpackr-extract/msgpackr-extract-darwin-arm64": 3.0.7
+      "@msgpackr-extract/msgpackr-extract-darwin-x64": 3.0.7
+      "@msgpackr-extract/msgpackr-extract-linux-arm": 3.0.7
+      "@msgpackr-extract/msgpackr-extract-linux-arm64": 3.0.7
+      "@msgpackr-extract/msgpackr-extract-linux-x64": 3.0.7
+      "@msgpackr-extract/msgpackr-extract-win32-x64": 3.0.7
+    optional: true
+
+  msgpackr@2.1.4:
+    optionalDependencies:
+      msgpackr-extract: 3.0.7
 
   msw@2.15.0(@types/node@20.19.43)(typescript@5.9.3):
     dependencies:
@@ -11450,6 +11651,8 @@ snapshots:
       - "@types/node"
       - babel-plugin-macros
 
+  node-abort-controller@3.1.1: {}
+
   node-addon-api@8.9.2: {}
 
   node-exports-info@1.6.2:
@@ -11459,9 +11662,16 @@ snapshots:
       object.entries: 1.1.9
       semver: 6.3.1
 
+  node-gyp-build-optional-packages@5.2.2:
+    dependencies:
+      detect-libc: 2.1.2
+    optional: true
+
   node-gyp-build@4.8.4: {}
 
   node-releases@2.0.59: {}
+
+  nodemailer@11.4.1: {}
 
   nwsapi@2.2.28: {}
 
@@ -11971,6 +12181,8 @@ snapshots:
 
   semver@7.8.5: {}
 
+  semver@7.8.6: {}
+
   send@1.2.1:
     dependencies:
       debug: 4.4.3
@@ -12331,6 +12543,8 @@ snapshots:
       strip-bom: 3.0.0
 
   tslib@2.8.1: {}
+
+  tslib@2.9.1: {}
 
   tsx@4.23.15:
     dependencies:

@@ -41,6 +41,8 @@ export type TaskMinAggregateOutputType = {
   description: string | null;
   completed: boolean | null;
   userId: number | null;
+  dueAt: Date | null;
+  reminderSentAt: Date | null;
   createdAt: Date | null;
   updatedAt: Date | null;
 };
@@ -51,6 +53,8 @@ export type TaskMaxAggregateOutputType = {
   description: string | null;
   completed: boolean | null;
   userId: number | null;
+  dueAt: Date | null;
+  reminderSentAt: Date | null;
   createdAt: Date | null;
   updatedAt: Date | null;
 };
@@ -61,6 +65,8 @@ export type TaskCountAggregateOutputType = {
   description: number;
   completed: number;
   userId: number;
+  dueAt: number;
+  reminderSentAt: number;
   createdAt: number;
   updatedAt: number;
   _all: number;
@@ -82,6 +88,8 @@ export type TaskMinAggregateInputType = {
   description?: true;
   completed?: true;
   userId?: true;
+  dueAt?: true;
+  reminderSentAt?: true;
   createdAt?: true;
   updatedAt?: true;
 };
@@ -92,6 +100,8 @@ export type TaskMaxAggregateInputType = {
   description?: true;
   completed?: true;
   userId?: true;
+  dueAt?: true;
+  reminderSentAt?: true;
   createdAt?: true;
   updatedAt?: true;
 };
@@ -102,6 +112,8 @@ export type TaskCountAggregateInputType = {
   description?: true;
   completed?: true;
   userId?: true;
+  dueAt?: true;
+  reminderSentAt?: true;
   createdAt?: true;
   updatedAt?: true;
   _all?: true;
@@ -200,6 +212,8 @@ export type TaskGroupByOutputType = {
   description: string | null;
   completed: boolean;
   userId: number;
+  dueAt: Date | null;
+  reminderSentAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
   _count: TaskCountAggregateOutputType | null;
@@ -230,6 +244,8 @@ export type TaskWhereInput = {
   description?: Prisma.StringNullableFilter<"Task"> | string | null;
   completed?: Prisma.BoolFilter<"Task"> | boolean;
   userId?: Prisma.IntFilter<"Task"> | number;
+  dueAt?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null;
+  reminderSentAt?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null;
   createdAt?: Prisma.DateTimeFilter<"Task"> | Date | string;
   updatedAt?: Prisma.DateTimeFilter<"Task"> | Date | string;
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>;
@@ -242,6 +258,8 @@ export type TaskOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder;
   completed?: Prisma.SortOrder;
   userId?: Prisma.SortOrder;
+  dueAt?: Prisma.SortOrderInput | Prisma.SortOrder;
+  reminderSentAt?: Prisma.SortOrderInput | Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
   user?: Prisma.UserOrderByWithRelationInput;
@@ -258,6 +276,8 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<
     description?: Prisma.StringNullableFilter<"Task"> | string | null;
     completed?: Prisma.BoolFilter<"Task"> | boolean;
     userId?: Prisma.IntFilter<"Task"> | number;
+    dueAt?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null;
+    reminderSentAt?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null;
     createdAt?: Prisma.DateTimeFilter<"Task"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"Task"> | Date | string;
     user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>;
@@ -272,6 +292,8 @@ export type TaskOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder;
   completed?: Prisma.SortOrder;
   userId?: Prisma.SortOrder;
+  dueAt?: Prisma.SortOrderInput | Prisma.SortOrder;
+  reminderSentAt?: Prisma.SortOrderInput | Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
   _count?: Prisma.TaskCountOrderByAggregateInput;
@@ -290,6 +312,8 @@ export type TaskScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null;
   completed?: Prisma.BoolWithAggregatesFilter<"Task"> | boolean;
   userId?: Prisma.IntWithAggregatesFilter<"Task"> | number;
+  dueAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null;
+  reminderSentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null;
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Task"> | Date | string;
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Task"> | Date | string;
 };
@@ -298,6 +322,8 @@ export type TaskCreateInput = {
   title: string;
   description?: string | null;
   completed?: boolean;
+  dueAt?: Date | string | null;
+  reminderSentAt?: Date | string | null;
   createdAt?: Date | string;
   updatedAt?: Date | string;
   user: Prisma.UserCreateNestedOneWithoutTasksInput;
@@ -310,6 +336,8 @@ export type TaskUncheckedCreateInput = {
   description?: string | null;
   completed?: boolean;
   userId: number;
+  dueAt?: Date | string | null;
+  reminderSentAt?: Date | string | null;
   createdAt?: Date | string;
   updatedAt?: Date | string;
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput;
@@ -319,6 +347,8 @@ export type TaskUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string;
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   user?: Prisma.UserUpdateOneRequiredWithoutTasksNestedInput;
@@ -331,6 +361,8 @@ export type TaskUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean;
   userId?: Prisma.IntFieldUpdateOperationsInput | number;
+  dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput;
@@ -342,6 +374,8 @@ export type TaskCreateManyInput = {
   description?: string | null;
   completed?: boolean;
   userId: number;
+  dueAt?: Date | string | null;
+  reminderSentAt?: Date | string | null;
   createdAt?: Date | string;
   updatedAt?: Date | string;
 };
@@ -350,6 +384,8 @@ export type TaskUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string;
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -360,6 +396,8 @@ export type TaskUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean;
   userId?: Prisma.IntFieldUpdateOperationsInput | number;
+  dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -380,6 +418,8 @@ export type TaskCountOrderByAggregateInput = {
   description?: Prisma.SortOrder;
   completed?: Prisma.SortOrder;
   userId?: Prisma.SortOrder;
+  dueAt?: Prisma.SortOrder;
+  reminderSentAt?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
 };
@@ -395,6 +435,8 @@ export type TaskMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder;
   completed?: Prisma.SortOrder;
   userId?: Prisma.SortOrder;
+  dueAt?: Prisma.SortOrder;
+  reminderSentAt?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
 };
@@ -405,6 +447,8 @@ export type TaskMinOrderByAggregateInput = {
   description?: Prisma.SortOrder;
   completed?: Prisma.SortOrder;
   userId?: Prisma.SortOrder;
+  dueAt?: Prisma.SortOrder;
+  reminderSentAt?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
 };
@@ -497,6 +541,10 @@ export type BoolFieldUpdateOperationsInput = {
   set?: boolean;
 };
 
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null;
+};
+
 export type TaskCreateNestedOneWithoutAttachmentsInput = {
   create?: Prisma.XOR<
     Prisma.TaskCreateWithoutAttachmentsInput,
@@ -527,6 +575,8 @@ export type TaskCreateWithoutUserInput = {
   title: string;
   description?: string | null;
   completed?: boolean;
+  dueAt?: Date | string | null;
+  reminderSentAt?: Date | string | null;
   createdAt?: Date | string;
   updatedAt?: Date | string;
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput;
@@ -537,6 +587,8 @@ export type TaskUncheckedCreateWithoutUserInput = {
   title: string;
   description?: string | null;
   completed?: boolean;
+  dueAt?: Date | string | null;
+  reminderSentAt?: Date | string | null;
   createdAt?: Date | string;
   updatedAt?: Date | string;
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput;
@@ -580,6 +632,8 @@ export type TaskScalarWhereInput = {
   description?: Prisma.StringNullableFilter<"Task"> | string | null;
   completed?: Prisma.BoolFilter<"Task"> | boolean;
   userId?: Prisma.IntFilter<"Task"> | number;
+  dueAt?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null;
+  reminderSentAt?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null;
   createdAt?: Prisma.DateTimeFilter<"Task"> | Date | string;
   updatedAt?: Prisma.DateTimeFilter<"Task"> | Date | string;
 };
@@ -588,6 +642,8 @@ export type TaskCreateWithoutAttachmentsInput = {
   title: string;
   description?: string | null;
   completed?: boolean;
+  dueAt?: Date | string | null;
+  reminderSentAt?: Date | string | null;
   createdAt?: Date | string;
   updatedAt?: Date | string;
   user: Prisma.UserCreateNestedOneWithoutTasksInput;
@@ -599,6 +655,8 @@ export type TaskUncheckedCreateWithoutAttachmentsInput = {
   description?: string | null;
   completed?: boolean;
   userId: number;
+  dueAt?: Date | string | null;
+  reminderSentAt?: Date | string | null;
   createdAt?: Date | string;
   updatedAt?: Date | string;
 };
@@ -635,6 +693,8 @@ export type TaskUpdateWithoutAttachmentsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string;
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   user?: Prisma.UserUpdateOneRequiredWithoutTasksNestedInput;
@@ -646,6 +706,8 @@ export type TaskUncheckedUpdateWithoutAttachmentsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean;
   userId?: Prisma.IntFieldUpdateOperationsInput | number;
+  dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -655,6 +717,8 @@ export type TaskCreateManyUserInput = {
   title: string;
   description?: string | null;
   completed?: boolean;
+  dueAt?: Date | string | null;
+  reminderSentAt?: Date | string | null;
   createdAt?: Date | string;
   updatedAt?: Date | string;
 };
@@ -663,6 +727,8 @@ export type TaskUpdateWithoutUserInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string;
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput;
@@ -673,6 +739,8 @@ export type TaskUncheckedUpdateWithoutUserInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string;
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput;
@@ -683,6 +751,8 @@ export type TaskUncheckedUpdateManyWithoutUserInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string;
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -731,6 +801,8 @@ export type TaskSelect<
     description?: boolean;
     completed?: boolean;
     userId?: boolean;
+    dueAt?: boolean;
+    reminderSentAt?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
     user?: boolean | Prisma.UserDefaultArgs<ExtArgs>;
@@ -749,6 +821,8 @@ export type TaskSelectCreateManyAndReturn<
     description?: boolean;
     completed?: boolean;
     userId?: boolean;
+    dueAt?: boolean;
+    reminderSentAt?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
     user?: boolean | Prisma.UserDefaultArgs<ExtArgs>;
@@ -765,6 +839,8 @@ export type TaskSelectUpdateManyAndReturn<
     description?: boolean;
     completed?: boolean;
     userId?: boolean;
+    dueAt?: boolean;
+    reminderSentAt?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
     user?: boolean | Prisma.UserDefaultArgs<ExtArgs>;
@@ -778,6 +854,8 @@ export type TaskSelectScalar = {
   description?: boolean;
   completed?: boolean;
   userId?: boolean;
+  dueAt?: boolean;
+  reminderSentAt?: boolean;
   createdAt?: boolean;
   updatedAt?: boolean;
 };
@@ -785,7 +863,15 @@ export type TaskSelectScalar = {
 export type TaskOmit<
   ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
 > = runtime.Types.Extensions.GetOmit<
-  "id" | "title" | "description" | "completed" | "userId" | "createdAt" | "updatedAt",
+  | "id"
+  | "title"
+  | "description"
+  | "completed"
+  | "userId"
+  | "dueAt"
+  | "reminderSentAt"
+  | "createdAt"
+  | "updatedAt",
   ExtArgs["result"]["task"]
 >;
 export type TaskInclude<
@@ -821,6 +907,8 @@ export type $TaskPayload<
       description: string | null;
       completed: boolean;
       userId: number;
+      dueAt: Date | null;
+      reminderSentAt: Date | null;
       createdAt: Date;
       updatedAt: Date;
     },
@@ -1394,6 +1482,8 @@ export interface TaskFieldRefs {
   readonly description: Prisma.FieldRef<"Task", "String">;
   readonly completed: Prisma.FieldRef<"Task", "Boolean">;
   readonly userId: Prisma.FieldRef<"Task", "Int">;
+  readonly dueAt: Prisma.FieldRef<"Task", "DateTime">;
+  readonly reminderSentAt: Prisma.FieldRef<"Task", "DateTime">;
   readonly createdAt: Prisma.FieldRef<"Task", "DateTime">;
   readonly updatedAt: Prisma.FieldRef<"Task", "DateTime">;
 }

@@ -1,18 +1,19 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { createTaskAction } from "@/app/dashboard/actions";
 import { initialActionState } from "@/app/dashboard/task-action-state";
-
+import TaskDueDateInput from "./task-due-date-input";
 import SubmitButton from "./submit-button";
 
 export default function TaskForm() {
   const queryClient = useQueryClient();
   const formRef = useRef<HTMLFormElement>(null);
 
+  const [dueDateResetKey, setDueDateResetKey] = useState(0);
   const [state, formAction, isPending] = useActionState(createTaskAction, initialActionState);
 
   useEffect(() => {
@@ -20,13 +21,16 @@ export default function TaskForm() {
       toast.success("Task created successfully!");
 
       formRef.current?.reset();
-
+      setDueDateResetKey((previous) => previous + 1);
       void queryClient.invalidateQueries({
         queryKey: ["tasks"],
       });
     } else {
       const message =
-        state.errors.form?.[0] ?? state.errors.title?.[0] ?? state.errors.description?.[0];
+        state.errors.form?.[0] ??
+        state.errors.title?.[0] ??
+        state.errors.description?.[0] ??
+        state.errors.dueAt?.[0];
 
       if (message) {
         toast.error(message);
@@ -64,6 +68,11 @@ export default function TaskForm() {
         {state.errors.description && (
           <p className="mt-1 text-sm text-red-600">{state.errors.description[0]}</p>
         )}
+        <TaskDueDateInput
+          key={dueDateResetKey}
+          id="task-due-date"
+          error={state.errors.dueAt?.[0]}
+        />
       </div>
 
       {state.errors.form && <p className="text-sm text-red-600">{state.errors.form[0]}</p>}

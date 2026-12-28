@@ -7,6 +7,30 @@ const envSchema = z
     LOG_LEVEL: z.enum(["trace", "debug", "info", "warn", "error", "fatal", "silent"]).optional(),
     SENTRY_DSN: z.string().url().optional().or(z.literal("")),
 
+    // Transactional email configuration
+    SMTP_HOST: z.string().min(1).optional(),
+
+    SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+
+    SMTP_SECURE: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((value) => value === "true"),
+
+    SMTP_USER: z.string().min(1).optional(),
+
+    SMTP_PASSWORD: z.string().min(1).optional(),
+
+    EMAIL_FROM: z.string().min(1).optional(),
+
+    TASK_REMINDERS_ENABLED: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((value) => value === "true"),
+
+    TASK_REMINDER_MINUTES: z.coerce.number().int().min(1).max(1440).default(30),
+
+    TASK_REMINDER_INTERVAL_MS: z.coerce.number().int().min(10000).max(3600000).default(60000),
     // Optional Redis connection URL
     REDIS_URL: z
       .string()

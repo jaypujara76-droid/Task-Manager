@@ -955,3 +955,131 @@ GitHub Actions is configured to start PostgreSQL and SeaweedFS services, apply d
 - Dedicated E2E coverage for cross-user access and task deletion cleanup.
 
 File signature validation is not a replacement for malware scanning. Production storage deployment requires separate credentials, access policies and configuration.
+
+## Background Jobs and Transactional Email
+
+The Task Manager uses BullMQ, Redis and Nodemailer to process asynchronous task reminder emails.
+
+### Features
+
+- Redis-backed background job queues.
+- Independent background worker.
+- Automatic retries with exponential backoff.
+- Recurring task deadline scanning.
+- Transactional email using Nodemailer.
+- Optional task deadlines.
+- Automatic reminders for incomplete tasks.
+- Deterministic job IDs to reduce duplicate reminders.
+- Graceful worker shutdown.
+
+### Architecture
+
+```text
+Next.js Frontend
+       |
+Express API
+       |
+PostgreSQL
+       |
+BullMQ Scheduler
+       |
+Redis Email Queue
+       |
+Background Worker
+       |
+Nodemailer / SMTP
+```
+
+### Reminder workflow
+
+1. The user creates a task with an optional deadline.
+2. PostgreSQL stores the deadline in UTC.
+3. The scheduler scans for eligible tasks every 60 seconds by default.
+4. Incomplete tasks due within the next 30 minutes are queued.
+5. The worker checks that the task is still eligible.
+6. Nodemailer sends the reminder email to the task owner.
+7. PostgreSQL records the reminder delivery timestamp.
+
+### Environment variables
+
+| Variable                  | Description                             | Default |
+| ------------------------- | --------------------------------------- | ------- |
+| REDIS_URL                 | Redis connection URL                    | —       |
+| SMTP_HOST                 | SMTP server hostname                    | —       |
+| SMTP_PORT                 | SMTP server port                        | 587     |
+| SMTP_SECURE               | Use implicit TLS                        | false   |
+| SMTP_USER                 | SMTP username                           | —       |
+| SMTP_PASSWORD             | SMTP password                           | —       |
+| EMAIL_FROM                | Email sender address                    | —       |
+| TASK_REMINDERS_ENABLED    | Enable task reminders                   | false   |
+| TASK_REMINDER_MINUTES     | Reminder window in minutes              | 30      |
+| TASK_REMINDER_INTERVAL_MS | Scheduler interval in milliseconds      | 60000   |
+| DOCKER_DATABASE_URL       | PostgreSQL connection URL inside Docker | —       |
+
+Keep credentials in environment variables. Never commit actual passwords or connection strings.
+
+### Local development
+
+Start the required infrastructure:
+
+```powershell
+docker compose up -d postgres redis seaweedfs
+```
+
+Start the background worker in a separate terminal:
+
+```powershell
+pnpm --filter @task-manager/api worker:dev
+```
+
+Ethereal Email can be used for local SMTP testing without delivering messages to real recipients.
+
+### Docker worker
+
+```powershell
+docker compose up -d --build worker
+docker compose logs -f worker
+```
+
+The worker uses the same production Dockerfile as the API but runs a different entry point.
+
+### Retry strategy
+
+Each reminder job supports a maximum of three attempts.
+
+| Attempt | Retry delay             |
+| ------- | ----------------------- |
+| First   | Immediate               |
+| Second  | Approximately 2 seconds |
+| Third   | Approximately 4 seconds |
+
+Failed jobs are retained temporarily for inspection and recovery.
+
+### Testing
+
+Verify BullMQ automatic retries:
+
+```powershell
+pnpm --filter @task-manager/api exec tsx scripts/verify-bullmq-retry.ts
+```
+
+Verify SMTP delivery using Ethereal:
+
+```powershell
+pnpm --filter @task-manager/api exec tsx scripts/verify-email-delivery.ts
+```
+
+Run backend and frontend tests:
+
+```powershell
+pnpm --filter @task-manager/api test
+pnpm --filter web test
+```
+
+### Limitations
+
+- SMTP delivery and database updates are not atomic. Duplicate emails remain possible if a worker crashes after SMTP acceptance but before recording delivery.
+- SMTP acceptance does not guarantee final inbox delivery.
+- The frontend due-soon indicator uses a fixed 30-minute window.
+- The current scheduler is designed for small workloads.
+- Production deployment requires persistent Redis, production SMTP credentials and a continuously running worker.
