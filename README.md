@@ -1275,3 +1275,66 @@ The Playwright suite performs multiple independent signup and login flows from t
 Production and API unit-test environments retain the original limit of 10 attempts.
 
 Rate limiting remains enabled in every environment.
+
+## React Rendering Performance
+
+The application includes a React Performance Lab at `/dashboard/performance` for demonstrating rendering optimizations using a synthetic dataset of 5,000 tasks.
+
+### Optimization techniques
+
+- **React Profiler:** Measures React rendering duration.
+- **React.memo:** Skips unnecessary task row re-renders when props remain unchanged.
+- **useMemo:** Reuses filtered task results when dependencies remain unchanged.
+- **useCallback:** Maintains stable callback references for memoized components.
+- **TanStack Virtual:** Mounts only visible rows and overscan items instead of rendering the entire dataset.
+
+### Benchmark modes
+
+| Mode        | Memoization | Virtualization |
+| ----------- | ----------- | -------------- |
+| Baseline    | Disabled    | Disabled       |
+| Memoized    | Enabled     | Disabled       |
+| Virtualized | Enabled     | Enabled        |
+
+Changing the benchmark mode resets the synthetic dataset, search input and counter.
+
+### Recorded performance evidence
+
+| Metric                | Baseline design | Virtualized measurement |
+| --------------------- | --------------: | ----------------------: |
+| Available tasks       |           5,000 |                   5,000 |
+| Mounted DOM rows      |           5,000 |                      14 |
+| DOM row reduction     |               — |                  99.72% |
+| Virtual scroll height |               — |              360,000 px |
+
+Manual browser verification confirmed that the virtualized list can scroll to Task 5000.
+
+An earlier list-level React Profiler measurement recorded four scroll-related render durations: 19.40 ms, 1.50 ms, 27.90 ms and 7.00 ms, averaging 13.95 ms.
+
+Comparable baseline and optimized rendering-duration measurements have not yet been recorded.
+
+### Reproducing the benchmark
+
+1. Start the application and sign in.
+2. Navigate to `/dashboard/performance`.
+3. Open the browser developer console.
+4. Select a benchmark mode.
+5. Perform one warm-up counter update.
+6. Perform five measured counter updates.
+7. Record the React Profiler `actualDuration` values.
+8. Repeat under identical conditions for the remaining modes.
+
+React Profiler measurements represent React rendering duration, not complete browser interaction latency. Development-mode results may differ from production performance.
+
+### React Compiler
+
+React Compiler can automatically memoize eligible React components, values and functions. It is not enabled for this exercise, allowing manual optimization techniques to be studied independently.
+
+React Compiler does not replace list virtualization.
+
+### Limitations
+
+- The benchmark uses synthetic data rather than production task records.
+- Fixed-height virtualization assumes a row height of 72 pixels.
+- Keyboard focus across unmounted rows requires further accessibility testing.
+- DOM reduction does not directly represent rendering speed improvement.
