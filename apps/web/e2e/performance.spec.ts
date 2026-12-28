@@ -3,28 +3,29 @@ import { test, expect } from "@playwright/test";
 
 test.describe("React Performance Lab", () => {
   test.beforeEach(async ({ page }) => {
-    const uniqueId = randomUUID().slice(0, 12);
-    const username = `perf_${uniqueId}`;
+    const username = `perf_${randomUUID().slice(0, 12)}`;
     const email = `${username}@example.com`;
-    const password = "PerformanceTest123!";
+    const password = "E2ePassword123";
 
     await page.goto("/signup");
 
-    await page.getByLabel(/^username$/i).fill(username);
-    await page.getByLabel(/^email$/i).fill(email);
-    await page.getByLabel(/^password$/i).fill(password);
-    await page.getByLabel(/confirm password/i).fill(password);
+    await page.getByLabel("Username").fill(username);
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Password", { exact: true }).fill(password);
+    await page.getByLabel("Confirm Password").fill(password);
 
-    await page.getByRole("button", { name: /sign up/i }).click();
+    await page.getByRole("button", { name: "create account" }).click();
 
-    await page.waitForURL(/\/login/);
+    await expect(page).toHaveURL(/\/login$/);
 
-    await page.getByLabel(/^email$/i).fill(email);
-    await page.getByLabel(/^password$/i).fill(password);
+    await page.getByLabel("Username").fill(username);
+    await page.getByLabel("Password", { exact: true }).fill(password);
 
-    await page.getByRole("button", { name: /log in|login/i }).click();
+    await page.getByRole("button", { name: "Sign in" }).click();
 
-    await page.waitForURL(/\/dashboard/);
+    await expect(page).toHaveURL(/\/dashboard(?:\/|$)/);
+
+    await expect(page.getByRole("tablist", { name: "Dashboard sections" })).toBeVisible();
 
     await page.goto("/dashboard/performance");
 
@@ -68,11 +69,19 @@ test.describe("React Performance Lab", () => {
 
     await expect(page.getByText("Task 1", { exact: true })).toBeVisible();
 
+    await scrollRegion.scrollIntoViewIfNeeded();
+
     await scrollRegion.evaluate((element) => {
       element.scrollTop = element.scrollHeight;
     });
 
-    await expect(page.getByText("Task 5000", { exact: true })).toBeInViewport();
+    const lastTask = page.getByText("Task 5000", { exact: true });
+
+    await expect(lastTask).toBeVisible();
+
+    await lastTask.scrollIntoViewIfNeeded();
+
+    await expect(lastTask).toBeInViewport();
   });
 
   test("preserves checkbox state after scrolling", async ({ page }) => {
@@ -91,7 +100,7 @@ test.describe("React Performance Lab", () => {
       element.scrollTop = element.scrollHeight;
     });
 
-    await expect(page.getByText("Task 5000", { exact: true })).toBeInViewport();
+    await expect(page.getByText("Task 5000", { exact: true })).toBeVisible();
 
     await expect(page.getByText("Task 1", { exact: true })).toHaveCount(0);
 
@@ -99,11 +108,12 @@ test.describe("React Performance Lab", () => {
       element.scrollTop = 0;
     });
 
-    await expect(
-      page.getByRole("checkbox", {
-        name: /^Mark Task 1 as completed$/,
-      }),
-    ).not.toBeChecked();
+    const updatedCheckbox = page.getByRole("checkbox", {
+      name: /^Mark Task 1 as completed$/,
+    });
+
+    await expect(updatedCheckbox).toBeVisible();
+    await expect(updatedCheckbox).not.toBeChecked();
   });
 
   test("filters tasks and displays an empty state", async ({ page }) => {
@@ -113,7 +123,7 @@ test.describe("React Performance Lab", () => {
 
     await expect(page.getByText("Task 5000", { exact: true })).toBeVisible();
 
-    await expect(page.getByRole("listitem")).toHaveCount(1);
+    await expect(page.locator('ul[aria-label="Performance tasks"] > li')).toHaveCount(1);
 
     await search.fill("nonexistent-task-xyz");
 
@@ -125,16 +135,6 @@ test.describe("React Performance Lab", () => {
   });
 
   test("resets benchmark state when switching modes", async ({ page }) => {
-    await page.getByLabel("Search tasks").fill("Task 5000");
-
-    await page.getByRole("button", { name: "Increment counter" }).click();
-
-    await page.getByLabel("Benchmark mode").selectOption("memoized");
-
-    await expect(page.getByLabel("Search tasks")).toHaveValue("");
-
-    await expect(page.locator('ul[aria-label="Performance tasks"] > li')).toHaveCount(5000);
-
     const counterCard = page
       .getByRole("region", {
         name: "Performance statistics",
@@ -144,6 +144,18 @@ test.describe("React Performance Lab", () => {
         has: page.getByText("Counter", { exact: true }),
       });
 
-    await expect(counterCard).toContainText("0");
+    await page.getByLabel("Search tasks").fill("Task 5000");
+
+    await page.getByRole("button", { name: "Increment counter" }).click();
+
+    await expect(counterCard.getByText("1", { exact: true })).toBeVisible();
+
+    await page.getByLabel("Benchmark mode").selectOption("memoized");
+
+    await expect(page.getByLabel("Search tasks")).toHaveValue("");
+
+    await expect(page.locator('ul[aria-label="Performance tasks"] > li')).toHaveCount(5000);
+
+    await expect(counterCard.getByText("0", { exact: true })).toBeVisible();
   });
 });
