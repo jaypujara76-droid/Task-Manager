@@ -51,34 +51,40 @@ export default function TaskForm() {
   }, [state, queryClient]);
 
   return (
-    <form ref={formRef} action={formAction} className="space-y-4">
+    <form ref={formRef} action={formAction} className="space-y-5">
       <div>
-        <label htmlFor="task-title">Task title</label>
+        <label htmlFor="task-title" className="mb-2 block text-sm font-medium text-slate-700">
+          Task title
+        </label>
 
         <input
           id="task-title"
           name="title"
           placeholder="Enter task title"
           maxLength={200}
-          className="w-full rounded-lg border px-4 py-3"
+          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
         />
 
         {state.errors.title && <p className="mt-1 text-sm text-red-600">{state.errors.title[0]}</p>}
       </div>
 
       <div>
-        <label htmlFor="task-description">Description</label>
+        <label htmlFor="task-description" className="mb-2 block text-sm font-medium text-slate-700">
+          Description
+        </label>
 
         <textarea
           id="task-description"
           name="description"
           placeholder="Enter description"
           rows={3}
-          className="w-full rounded-lg border px-4 py-3"
+          className="min-h-28 w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
         />
 
         {state.errors.description && (
-          <p className="mt-1 text-sm text-red-600">{state.errors.description[0]}</p>
+          <p className="min-h-28 w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20">
+            {state.errors.description[0]}
+          </p>
         )}
 
         <TaskDueDateInput

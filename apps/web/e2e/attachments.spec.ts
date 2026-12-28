@@ -36,11 +36,17 @@ async function createUserAndTask(page: Page) {
 
   await expect(page).toHaveURL(/\/dashboard(?:\/|$)/);
 
+  await page.getByRole("tab", { name: "Create a task", exact: true }).click();
+
   await page.getByLabel("Task title").fill(taskTitle);
 
   await page.getByLabel("Description").fill("Attachment E2E test task.");
 
-  await page.getByRole("button", { name: "Add Task" }).click();
+  await page.getByRole("button", { name: "Add Task", exact: true }).click();
+
+  await expect(page.getByLabel("Task title")).toHaveValue("");
+
+  await page.getByRole("tab", { name: "Your tasks", exact: true }).click();
 
   const task = page.locator("article").filter({
     hasText: taskTitle,

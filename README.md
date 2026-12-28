@@ -1203,3 +1203,75 @@ Realtime test coverage includes:
 - Existing authenticated streams may remain active until their connection timeout after a user's role changes or the user logs out.
 - Production streaming behavior depends on hosting platform and reverse proxy support.
 - Cross-instance network delivery and production SSE behavior require separate deployment verification.
+
+## Advanced React Component Patterns
+
+The frontend includes reusable, type-safe UI components built with React and TypeScript.
+
+### Compound Components
+
+The Tabs component uses the compound component pattern to provide a flexible and composable API:
+
+- `Tabs.Root` — manages shared selection state.
+- `Tabs.List` — groups tab triggers and handles keyboard navigation.
+- `Tabs.Trigger` — selects a tab.
+- `Tabs.Panel` — displays the corresponding content.
+
+Both controlled and uncontrolled state are supported.
+
+### Generics
+
+The `createTabs<T>()` factory restricts tab values to a defined TypeScript string union, preventing invalid tab selections at compile time.
+
+### Polymorphic Components
+
+The reusable `Text` component supports an `as` property to render different semantic HTML elements while sharing consistent typography styles.
+
+Supported styling variants include heading, body, muted and caption.
+
+### Accessibility
+
+The Tabs component implements:
+
+- Semantic tablist, tab and tabpanel roles.
+- ARIA relationships between triggers and panels.
+- Roving tabindex.
+- Horizontal and vertical keyboard navigation.
+- Home and End navigation.
+- Disabled tab handling.
+- Visible keyboard focus indicators.
+- Hidden inactive panels with preserved component state.
+
+### Dashboard Integration
+
+The dashboard uses accessible tabs to separate task management and task creation. Summary cards remain visible regardless of the selected tab.
+
+Existing task filtering, sorting, pagination, attachments and realtime functionality are retained.
+
+### Testing
+
+The component test suite includes 33 tests covering Tabs behaviour, polymorphic rendering and compile-time type safety.
+
+Run component tests:
+
+`pnpm --filter web exec vitest run src/components/ui`
+
+Run TypeScript verification:
+
+`pnpm --filter web typecheck`
+
+Run all frontend unit tests:
+
+`pnpm --filter web test`
+
+Automated component tests verify specific accessibility behaviours but do not establish complete WCAG compliance.
+
+### Login Rate Limiting in E2E Tests
+
+The Express API limits login requests to 10 attempts per IP address within a 15-minute window by default.
+
+The Playwright suite performs multiple independent signup and login flows from the same local IP address. To prevent legitimate automated tests from exceeding the default limit, Playwright configures `LOGIN_RATE_LIMIT=100` for its isolated development-mode API server.
+
+Production and API unit-test environments retain the original limit of 10 attempts.
+
+Rate limiting remains enabled in every environment.
