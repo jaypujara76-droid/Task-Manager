@@ -1,4 +1,6 @@
 ﻿"use client";
+
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { useCallback, useState, useOptimistic, useTransition, useDeferredValue } from "react";
 import { useRouter } from "next/navigation";
@@ -453,7 +455,13 @@ export default function DashboardPage({ user, analytics }: { user: User; analyti
                                   task.completed ? "text-slate-400 line-through" : "text-slate-800"
                                 }`}
                               >
-                                {task.title}
+                                <Link
+                                  href={`/dashboard/prisma/tasks/${task.id}`}
+                                  prefetch={false}
+                                  className="cursor-pointer text-indigo-700 underline underline-offset-2 hover:text-indigo-900"
+                                >
+                                  {task.title}
+                                </Link>
                               </h3>
 
                               <p className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-500">
