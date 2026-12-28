@@ -14,14 +14,26 @@ export default function TaskForm() {
   const formRef = useRef<HTMLFormElement>(null);
 
   const [dueDateResetKey, setDueDateResetKey] = useState(0);
-  const [state, formAction, isPending] = useActionState(createTaskAction, initialActionState);
+
+  const [state, formAction, isPending] = useActionState(
+    async (previousState: typeof initialActionState, formData: FormData) => {
+      const result = await createTaskAction(previousState, formData);
+
+      if (result.ok) {
+        setDueDateResetKey((previous) => previous + 1);
+      }
+
+      return result;
+    },
+    initialActionState,
+  );
 
   useEffect(() => {
     if (state.ok) {
       toast.success("Task created successfully!");
 
       formRef.current?.reset();
-      setDueDateResetKey((previous) => previous + 1);
+
       void queryClient.invalidateQueries({
         queryKey: ["tasks"],
       });
@@ -68,6 +80,7 @@ export default function TaskForm() {
         {state.errors.description && (
           <p className="mt-1 text-sm text-red-600">{state.errors.description[0]}</p>
         )}
+
         <TaskDueDateInput
           key={dueDateResetKey}
           id="task-due-date"

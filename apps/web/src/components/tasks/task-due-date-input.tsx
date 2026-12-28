@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import { toLocalDateTimeInput, toUtcDateTime } from "@/lib/task-date";
 
@@ -10,14 +10,22 @@ type TaskDueDateInputProps = {
   error?: string | undefined;
 };
 
-export default function TaskDueDateInput({ id, initialValue, error }: TaskDueDateInputProps) {
-  const [value, setValue] = useState("");
-  const [changed, setChanged] = useState(false);
+const subscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
-  useEffect(() => {
-    setValue(toLocalDateTimeInput(initialValue));
-    setChanged(false);
-  }, [initialValue]);
+export default function TaskDueDateInput(props: TaskDueDateInputProps) {
+  return <DueDateField key={props.initialValue ?? "no-deadline"} {...props} />;
+}
+
+function DueDateField({ id, initialValue, error }: TaskDueDateInputProps) {
+  const isHydrated = useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
+
+  const [editedValue, setEditedValue] = useState<string | undefined>(undefined);
+
+  const changed = editedValue !== undefined;
+
+  const value = editedValue ?? (isHydrated ? toLocalDateTimeInput(initialValue) : "");
 
   let submittedValue: string | undefined;
 
@@ -38,8 +46,7 @@ export default function TaskDueDateInput({ id, initialValue, error }: TaskDueDat
         type="datetime-local"
         value={value}
         onChange={(event) => {
-          setValue(event.target.value);
-          setChanged(true);
+          setEditedValue(event.target.value);
         }}
         className="w-full rounded-lg border px-4 py-3"
       />
@@ -52,8 +59,7 @@ export default function TaskDueDateInput({ id, initialValue, error }: TaskDueDat
         <button
           type="button"
           onClick={() => {
-            setValue("");
-            setChanged(true);
+            setEditedValue("");
           }}
           className="mt-2 text-sm text-red-600"
         >
