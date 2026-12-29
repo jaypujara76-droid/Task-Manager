@@ -131,6 +131,9 @@ test.describe("Authenticated dashboard accessibility", () => {
     await page.getByRole("tab", { name: "Create a task" }).click();
 
     await page.getByLabel("Task title", { exact: true }).fill("Accessibility test task");
+    await page
+      .getByLabel("Description", { exact: true })
+      .fill("Task created for accessibility dialog testing");
 
     await page
       .getByRole("button", {
