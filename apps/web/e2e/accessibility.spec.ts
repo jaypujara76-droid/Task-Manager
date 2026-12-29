@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { randomUUID } from "node:crypto";
 test.describe("Application accessibility", () => {
   test("login page has no accessibility violations", async ({ page }) => {
-    await page.goto("/login");
+    await page.goto("/login", { waitUntil: "domcontentloaded" });
 
     await expect(page.getByRole("heading", { name: "Login", exact: true })).toBeVisible();
 
@@ -15,7 +15,7 @@ test.describe("Application accessibility", () => {
   });
 
   test("signup page has no accessibility violations", async ({ page }) => {
-    await page.goto("/signup");
+    await page.goto("/signup", { waitUntil: "domcontentloaded" });
 
     await expect(page.getByRole("button", { name: "Create account" })).toBeVisible();
 
@@ -27,7 +27,7 @@ test.describe("Application accessibility", () => {
   });
 
   test("login supports keyboard navigation", async ({ page }) => {
-    await page.goto("/login");
+    await page.goto("/login", { waitUntil: "domcontentloaded" });
 
     await page.keyboard.press("Tab");
 
@@ -39,7 +39,7 @@ test.describe("Application accessibility", () => {
   });
 
   test("login inputs have accessible names", async ({ page }) => {
-    await page.goto("/login");
+    await page.goto("/login", { waitUntil: "domcontentloaded" });
 
     await expect(page.getByRole("textbox", { name: "Username" })).toBeVisible();
 
@@ -55,7 +55,7 @@ test.describe("Authenticated dashboard accessibility", () => {
     const username = `a11y_${id}`;
     const password = "TestPassword123!";
 
-    await page.goto("/signup");
+    await page.goto("/signup", { waitUntil: "domcontentloaded" });
 
     await page.getByLabel("Username", { exact: true }).fill(username);
 
