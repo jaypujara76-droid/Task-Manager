@@ -62,10 +62,16 @@ export default function TaskForm() {
           name="title"
           placeholder="Enter task title"
           maxLength={200}
-          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+          aria-invalid={Boolean(state.errors.title)}
+          aria-describedby={state.errors.title ? "task-title-error" : undefined}
+          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
         />
 
-        {state.errors.title && <p className="mt-1 text-sm text-red-600">{state.errors.title[0]}</p>}
+        {state.errors.title && (
+          <p id="task-title-error" className="mt-1 text-sm text-red-600">
+            {state.errors.title[0]}
+          </p>
+        )}
       </div>
 
       <div>
@@ -78,11 +84,13 @@ export default function TaskForm() {
           name="description"
           placeholder="Enter description"
           rows={3}
-          className="min-h-28 w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+          aria-invalid={Boolean(state.errors.description)}
+          aria-describedby={state.errors.description ? "task-description-error" : undefined}
+          className="min-h-28 w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
         />
 
         {state.errors.description && (
-          <p className="min-h-28 w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20">
+          <p id="task-description-error" className="mt-1 text-sm text-red-600">
             {state.errors.description[0]}
           </p>
         )}

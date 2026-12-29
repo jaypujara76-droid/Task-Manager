@@ -1,5 +1,5 @@
-﻿import { connection } from "next/server";
-import { getTaskAnalytics } from "@/lib/task-analytics";
+﻿import { getTaskAnalytics } from "@/lib/task-analytics";
+import { connection } from "next/server";
 import { RefreshAnalyticsButton } from "./refresh-analytics-button";
 export async function TaskAnalytics() {
   // Artificial delay for local streaming demonstrations only.

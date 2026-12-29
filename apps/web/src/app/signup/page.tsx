@@ -88,7 +88,7 @@ export default function SignupPage() {
             required
             value={username}
             onChange={(event) => setUsername(event.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-4 py-3 font-sans text-slate-900 placeholder:text-slate-400 outline-none focus:border-indigo-500"
+            className="w-full rounded-lg border border-slate-300 px-4 py-3 font-sans text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus:border-indigo-500"
             placeholder="Choose a username"
           />
         </div>
@@ -107,7 +107,7 @@ export default function SignupPage() {
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-4 py-3 font-sans text-slate-900 placeholder:text-slate-400 outline-none focus:border-indigo-500"
+            className="w-full rounded-lg border border-slate-300 px-4 py-3 font-sans text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus:border-indigo-500"
             placeholder="you@example.com"
           />
         </div>
@@ -127,7 +127,7 @@ export default function SignupPage() {
             required
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-4 py-3 font-sans text-slate-900 placeholder:text-slate-400 outline-none focus:border-indigo-500"
+            className="w-full rounded-lg border border-slate-300 px-4 py-3 font-sans text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus:border-indigo-500"
             placeholder="At least 6 characters"
           />
         </div>
@@ -137,7 +137,7 @@ export default function SignupPage() {
             htmlFor="confirmPassword"
             className="mb-2 block font-sans text-sm font-medium text-slate-800"
           >
-            Confirm password
+            Confirm Password
           </label>
           <input
             id="confirmPassword"
@@ -146,7 +146,7 @@ export default function SignupPage() {
             required
             value={confirmPassword}
             onChange={(event) => setConfirmPassword(event.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-4 py-3 font-sans text-slate-900 placeholder:text-slate-400 outline-none focus:border-indigo-500"
+            className="w-full rounded-lg border border-slate-300 px-4 py-3 font-sans text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus:border-indigo-500"
             placeholder="Enter password again"
           />
         </div>
@@ -166,7 +166,7 @@ export default function SignupPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-lg bg-indigo-600 px-4 py-3 font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+          className="w-full rounded-lg bg-indigo-600 px-4 py-3 font-semibold text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60"
         >
           {loading ? "Creating account..." : "Create account"}
         </button>

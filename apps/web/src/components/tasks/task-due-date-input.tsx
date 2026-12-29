@@ -61,7 +61,7 @@ function DueDateField({ id, initialValue, error }: TaskDueDateInputProps) {
           onClick={() => {
             setEditedValue("");
           }}
-          className="mt-2 text-sm text-red-600"
+          className="mt-2 text-sm text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
         >
           Remove due date
         </button>
