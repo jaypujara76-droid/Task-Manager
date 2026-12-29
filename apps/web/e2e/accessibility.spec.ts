@@ -101,6 +101,12 @@ test.describe("Authenticated dashboard accessibility", () => {
       name: "Skip to task content",
     });
 
+    await page.evaluate(() => {
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+    });
+
     await page.keyboard.press("Tab");
 
     await expect(skipLink).toBeFocused();
@@ -124,7 +130,7 @@ test.describe("Authenticated dashboard accessibility", () => {
   test("delete dialog manages focus and supports Escape", async ({ page }) => {
     await page.getByRole("tab", { name: "Create a task" }).click();
 
-    await page.getByLabel("Title", { exact: true }).fill("Accessibility test task");
+    await page.getByLabel("Task title", { exact: true }).fill("Accessibility test task");
 
     await page
       .getByRole("button", {
@@ -133,7 +139,7 @@ test.describe("Authenticated dashboard accessibility", () => {
       })
       .click();
 
-    await expect(page.getByLabel("Title", { exact: true })).toHaveValue("");
+    await expect(page.getByLabel("Task title", { exact: true })).toHaveValue("");
 
     await page.getByRole("tab", { name: "Your tasks" }).click();
 
