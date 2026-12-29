@@ -97,14 +97,16 @@ test.describe("Authenticated dashboard accessibility", () => {
   });
 
   test("skip link moves focus to task content", async ({ page }) => {
+    await page.reload({ waitUntil: "domcontentloaded" });
+
+    await expect(
+      page.getByRole("heading", {
+        name: "User Dashboard",
+      }),
+    ).toBeVisible();
+
     const skipLink = page.getByRole("link", {
       name: "Skip to task content",
-    });
-
-    await page.evaluate(() => {
-      if (document.activeElement instanceof HTMLElement) {
-        document.activeElement.blur();
-      }
     });
 
     await page.keyboard.press("Tab");
