@@ -11,7 +11,7 @@ test.describe("Dashboard streaming", () => {
     await page.getByLabel("Username", { exact: true }).fill(username);
     await page.getByLabel("Email", { exact: true }).fill(`${username}@example.com`);
     await page.getByLabel("Password", { exact: true }).fill(password);
-    await page.getByLabel("Confirm password", { exact: true }).fill(password);
+    await page.getByLabel("Confirm Password", { exact: true }).fill(password);
 
     await page
       .getByRole("button", {

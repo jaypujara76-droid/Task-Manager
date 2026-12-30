@@ -12,7 +12,10 @@ export async function TaskDetailContent({ taskId }: TaskDetailContentProps) {
       <div>
         <p className="text-sm font-medium text-indigo-600">Task #{task.id}</p>
 
-        <h2 id="task-detail-heading" className="mt-2 break-words text-2xl font-bold text-slate-900">
+        <h2
+          id="task-detail-heading"
+          className="mt-2 wrap-break-word text-2xl font-bold text-slate-900"
+        >
           {task.title}
         </h2>
       </div>
@@ -33,7 +36,7 @@ export async function TaskDetailContent({ taskId }: TaskDetailContentProps) {
         <div>
           <dt className="text-sm font-semibold text-slate-700">Description</dt>
 
-          <dd className="mt-2 whitespace-pre-wrap break-words text-slate-600">
+          <dd className="mt-2 whitespace-pre-wrap wrap-break-word text-slate-600">
             {task.description || "No description provided."}
           </dd>
         </div>

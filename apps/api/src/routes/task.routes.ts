@@ -21,6 +21,80 @@ const router = Router();
 router.use(authenticate);
 
 router.get(
+  "/",
+  asyncHandler(async (req, res) => {
+    const currentUser = req.user!;
+
+    const result = taskQuerySchema.safeParse(req.query);
+
+    if (!result.success) {
+      throw new BadRequestError("Invalid query parameters", result.error.flatten());
+    }
+
+    const { status, cursor, limit } = result.data;
+
+    const userWhere =
+      currentUser.role === "admin"
+        ? {}
+        : {
+            userId: currentUser.userId,
+          };
+
+    const where = {
+      ...userWhere,
+      ...(status !== undefined && {
+        completed: status === "completed",
+      }),
+      ...(cursor !== undefined && {
+        id: {
+          lt: Number(cursor),
+        },
+      }),
+    };
+
+    const [tasks, totalTasks, completedTasks] = await Promise.all([
+      prisma.task.findMany({
+        where,
+        take: limit + 1,
+        orderBy: {
+          id: "desc",
+        },
+      }),
+      prisma.task.count({
+        where: userWhere,
+      }),
+      prisma.task.count({
+        where: {
+          ...userWhere,
+          completed: true,
+        },
+      }),
+    ]);
+
+    const hasMore = tasks.length > limit;
+    const paginatedTasks = hasMore ? tasks.slice(0, limit) : tasks;
+    const lastTask = paginatedTasks.at(-1);
+    const nextCursor = hasMore && lastTask ? String(lastTask.id) : null;
+
+    res.setHeader("Cache-Control", "private, no-store");
+    res.status(200).json({
+      data: paginatedTasks.map((task) => ({
+        id: task.id,
+        title: task.title,
+        description: task.description ?? "",
+        completed: task.completed,
+        ownerId: task.userId,
+        dueAt: task.dueAt?.toISOString() ?? null,
+      })),
+      nextCursor,
+      totalTasks,
+      completedTasks,
+      remainingTasks: totalTasks - completedTasks,
+    });
+  }),
+);
+
+router.get(
   "/summary",
   asyncHandler(async (req, res) => {
     const currentUser = req.user!;
@@ -48,113 +122,21 @@ router.get(
 );
 
 router.get(
-  "/",
-  asyncHandler(async (req, res) => {
-    const currentUser = req.user!;
-
-    // Validate query parameters using Zod
-    const result = taskQuerySchema.safeParse(req.query);
-
-    if (!result.success) {
-      throw new BadRequestError("Invalid query parameters", result.error.flatten());
-    }
-
-    const { status, cursor, limit } = result.data;
-
-    // Base condition for role-based access control
-    const userWhere = {
-      ...(currentUser.role !== "admin" && {
-        userId: currentUser.userId,
-      }),
-    };
-
-    // Apply status filtering and cursor pagination
-    const where = {
-      ...userWhere,
-
-      ...(status !== undefined && {
-        completed: status === "completed",
-      }),
-
-      ...(cursor !== undefined && {
-        id: {
-          lt: Number(cursor),
-        },
-      }),
-    };
-
-    // Fetch paginated tasks and summary counts in parallel
-    const [tasks, totalTasks, completedTasks] = await Promise.all([
-      // Fetch one extra task to check whether another page exists
-      prisma.task.findMany({
-        where,
-        take: limit + 1,
-        orderBy: {
-          id: "desc",
-        },
-      }),
-
-      // Count all tasks belonging to the current user
-      prisma.task.count({
-        where: userWhere,
-      }),
-
-      // Count all completed tasks belonging to the current user
-      prisma.task.count({
-        where: {
-          ...userWhere,
-          completed: true,
-        },
-      }),
-    ]);
-
-    // Determine whether another page exists
-    const hasMore = tasks.length > limit;
-
-    // Remove the extra record
-    const paginatedTasks = hasMore ? tasks.slice(0, limit) : tasks;
-
-    // Map Prisma records to API response format
-    const response = paginatedTasks.map((task) => ({
-      id: task.id,
-      title: task.title,
-      description: task.description ?? "",
-      completed: task.completed,
-      ownerId: task.userId,
-      dueAt: task.dueAt?.toISOString() ?? null,
-    }));
-
-    // Generate the next cursor
-    const lastTask = paginatedTasks.at(-1);
-
-    const nextCursor = hasMore && lastTask ? String(lastTask.id) : null;
-
-    // Calculate remaining tasks
-    const remainingTasks = totalTasks - completedTasks;
-
-    // Return paginated tasks and global summary counts
-    res.status(200).json({
-      data: response,
-      nextCursor,
-      totalTasks,
-      completedTasks,
-      remainingTasks,
-    });
-  }),
-);
-
-router.get(
   "/:id",
   asyncHandler(async (req, res) => {
+    res.setHeader("Cache-Control", "private, no-store");
+
     const id = Number(req.params.id);
     const currentUser = req.user!;
+
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      throw new BadRequestError("Invalid task ID.");
+    }
 
     const task = await prisma.task.findFirst({
       where:
         currentUser.role === "admin"
-          ? {
-              id,
-            }
+          ? { id }
           : {
               id,
               userId: currentUser.userId,

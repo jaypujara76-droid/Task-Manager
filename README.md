@@ -408,6 +408,18 @@ pnpm --filter web test:e2e
 pnpm --filter web test:e2e:report
 ```
 
+### Lighthouse accessibility and Core Web Vitals
+
+Start the web application, then run the Lighthouse threshold check:
+
+```bash
+pnpm --filter web dev --port 3003
+pnpm --filter web lighthouse
+```
+
+Set `LIGHTHOUSE_URL` to audit a different page. The script requires Performance,
+Accessibility, Best Practices, and SEO scores of at least 90.
+
 ## Quality Checks
 
 Run the following commands from the repository root:

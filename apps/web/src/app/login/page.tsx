@@ -74,7 +74,7 @@ export default function LoginPage() {
             required
             value={username}
             onChange={(event) => setUsername(event.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-4 py-3 font-sans text-slate-900 placeholder:text-slate-400 outline-none focus:border-indigo-500"
+            className="w-full rounded-lg border border-slate-300 px-4 py-3 font-sans text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus:border-indigo-500"
             placeholder="Enter your username"
           />
         </div>
@@ -93,7 +93,7 @@ export default function LoginPage() {
             required
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-4 py-3 font-sans text-slate-900 placeholder:text-slate-400 outline-none focus:border-indigo-500"
+            className="w-full rounded-lg border border-slate-300 px-4 py-3 font-sans text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus:border-indigo-500"
             placeholder="Enter your password"
           />
         </div>
@@ -107,7 +107,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-lg bg-indigo-600 px-4 py-3 font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+          className="w-full rounded-lg bg-indigo-600 px-4 py-3 font-semibold text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60"
         >
           {loading ? "Signing in..." : "Sign in"}
         </button>

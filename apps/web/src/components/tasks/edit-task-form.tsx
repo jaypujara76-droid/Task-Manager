@@ -61,11 +61,17 @@ export default function EditTaskForm({
           defaultValue={initialValues.title}
           placeholder="Enter task title"
           maxLength={200}
-          className="w-full rounded-lg border px-4 py-3"
+          aria-invalid={Boolean(state.errors.title)}
+          aria-describedby={state.errors.title ? `edit-title-error-${taskId}` : undefined}
+          className="w-full rounded-lg border px-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
           required
         />
 
-        {state.errors.title && <p className="mt-1 text-sm text-red-600">{state.errors.title[0]}</p>}
+        {state.errors.title && (
+          <p id={`edit-title-error-${taskId}`} className="mt-1 text-sm text-red-600">
+            {state.errors.title[0]}
+          </p>
+        )}
       </div>
 
       <div>

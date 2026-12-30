@@ -1,6 +1,10 @@
-﻿export function DashboardSkeleton() {
+export function DashboardSkeleton() {
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8" aria-label="Loading dashboard">
+    <main
+      className="min-h-screen bg-slate-50 px-4 py-8"
+      aria-busy="true"
+      aria-label="Loading dashboard"
+    >
       <p role="status" className="sr-only">
         Loading dashboard. Please wait.
       </p>

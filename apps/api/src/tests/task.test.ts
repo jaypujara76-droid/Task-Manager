@@ -5,6 +5,7 @@ import request from "supertest";
 const prismaMocks = vi.hoisted(() => ({
   findUserUnique: vi.fn(),
   findTasks: vi.fn(),
+  findTaskFirst: vi.fn(),
   countTasks: vi.fn(),
   queryRaw: vi.fn(),
 }));
@@ -19,6 +20,7 @@ vi.mock("../lib/prisma.js", () => ({
 
     task: {
       findMany: prismaMocks.findTasks,
+      findFirst: prismaMocks.findTaskFirst,
       count: prismaMocks.countTasks,
     },
   },
@@ -37,7 +39,8 @@ const users = [
   { id: 1, username: "jay", role: "user" },
   { id: 2, username: "admin", role: "admin" },
 ];
-
+prismaMocks.findTaskFirst.mockReset();
+prismaMocks.findTaskFirst.mockResolvedValue(null);
 beforeEach(() => {
   prismaMocks.findUserUnique.mockImplementation(
     async ({ where }: { where: { id: number } }) =>
@@ -293,6 +296,128 @@ describe("Task API Cursor Pagination", () => {
         where: {},
       }),
     );
+  });
+});
+describe("Task API Details", () => {
+  const sampleTask = {
+    id: 42,
+    title: "Learn Next.js routing",
+    description: "Implement intercepted modal routes",
+    completed: false,
+    userId: 1,
+    dueAt: new Date("2027-01-05T10:00:00.000Z"),
+  };
+
+  beforeEach(() => {
+    prismaMocks.findTaskFirst.mockImplementation(
+      async ({ where }: { where: { id: number; userId?: number } }) => {
+        const matchesId = where.id === sampleTask.id;
+
+        const matchesOwner = where.userId === undefined || where.userId === sampleTask.userId;
+
+        return matchesId && matchesOwner ? sampleTask : null;
+      },
+    );
+  });
+
+  it("rejects unauthenticated task detail requests", async () => {
+    const response = await request(app).get("/api/v1/tasks/42");
+
+    expect(response.status).toBe(401);
+    expect(prismaMocks.findTaskFirst).not.toHaveBeenCalled();
+  });
+
+  it.each(["invalid", "-1", "0", "1.5", "9007199254740992"])(
+    "rejects invalid task ID %s",
+    async (id) => {
+      const response = await request(app)
+        .get(`/api/v1/tasks/${id}`)
+        .set("Cookie", `token=${userToken}`);
+
+      expect(response.status).toBe(400);
+      expect(prismaMocks.findTaskFirst).not.toHaveBeenCalled();
+    },
+  );
+
+  it("allows an owner to retrieve their task", async () => {
+    const response = await request(app).get("/api/v1/tasks/42").set("Cookie", `token=${userToken}`);
+
+    expect(response.status).toBe(200);
+
+    expect(prismaMocks.findTaskFirst).toHaveBeenCalledWith({
+      where: {
+        id: 42,
+        userId: 1,
+      },
+    });
+
+    expect(response.body).toEqual({
+      id: 42,
+      title: "Learn Next.js routing",
+      description: "Implement intercepted modal routes",
+      completed: false,
+      ownerId: 1,
+      dueAt: "2027-01-05T10:00:00.000Z",
+    });
+  });
+
+  it("allows an admin to retrieve another user's task", async () => {
+    const response = await request(app)
+      .get("/api/v1/tasks/42")
+      .set("Cookie", `token=${adminToken}`);
+
+    expect(response.status).toBe(200);
+
+    expect(prismaMocks.findTaskFirst).toHaveBeenCalledWith({
+      where: {
+        id: 42,
+      },
+    });
+
+    expect(response.body.ownerId).toBe(1);
+  });
+
+  it("prevents users from retrieving another user's task", async () => {
+    prismaMocks.findTaskFirst.mockImplementationOnce(
+      async ({ where }: { where: { id: number; userId?: number } }) => {
+        const otherUsersTask = {
+          ...sampleTask,
+          userId: 2,
+        };
+
+        return where.id === otherUsersTask.id && where.userId === otherUsersTask.userId
+          ? otherUsersTask
+          : null;
+      },
+    );
+
+    const response = await request(app).get("/api/v1/tasks/42").set("Cookie", `token=${userToken}`);
+
+    expect(response.status).toBe(404);
+    expect(response.body.message).toBe("Task not found");
+
+    expect(prismaMocks.findTaskFirst).toHaveBeenCalledWith({
+      where: {
+        id: 42,
+        userId: 1,
+      },
+    });
+  });
+
+  it("returns 404 when the task does not exist", async () => {
+    const response = await request(app)
+      .get("/api/v1/tasks/999")
+      .set("Cookie", `token=${userToken}`);
+
+    expect(response.status).toBe(404);
+    expect(response.body.message).toBe("Task not found");
+  });
+
+  it("prevents persistent caching of private task details", async () => {
+    const response = await request(app).get("/api/v1/tasks/42").set("Cookie", `token=${userToken}`);
+
+    expect(response.status).toBe(200);
+    expect(response.headers["cache-control"]).toBe("private, no-store");
   });
 });
 describe("Health API", () => {
